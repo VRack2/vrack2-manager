@@ -1,0 +1,106 @@
+/* ActionFieldRow — одно поле формы (скаляр / массив / объект / any). */
+
+.act-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.act-field__label {
+  color: var(--text-dim);
+  font-size: 13.5px;
+  font-family: var(--mono);
+}
+
+.act-field__req {
+  color: var(--danger);
+  margin-left: 2px;
+}
+
+.act-field__input {
+  max-width: 360px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.act-field__input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.act-field__textarea {
+  min-height: 60px;
+  font-family: var(--mono);
+  resize: vertical;
+}
+
+.act-field__check {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.act-field__desc {
+  color: var(--text-faint);
+  font-size: 12.5px;
+}
+
+.act-field__err {
+  color: var(--danger);
+  font-size: 12.5px;
+}
+
+.act-field--error > .act-field__input {
+  border-color: var(--danger);
+}
+
+.act-field__group {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.act-field__legend {
+  padding: 0 6px;
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 13.5px;
+}
+
+.act-field__add {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.act-field__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.act-field__del {
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--danger);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}

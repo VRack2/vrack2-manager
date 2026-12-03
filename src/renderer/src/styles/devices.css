@@ -1,0 +1,152 @@
+/* Менеджер устройств: вендоры → устройства → деталь. */
+.devices-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+}
+.devices-view__right {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 24px 28px;
+  background: var(--bg-elev);
+}
+.devices-view__empty {
+  color: var(--text-faint);
+  font-size: 14px;
+}
+/* Error toast: shared .view-error (styles/view-error.css, imported in main.js). */
+
+/* Общая типографика списков (вендоры / устройства). */
+.vendor-list,
+.device-list {
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 20px 16px;
+}
+.vendor-list {
+  width: 200px;
+}
+.device-list {
+  width: 260px;
+}
+.vendor-list__head,
+.device-list__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.vendor-list__title,
+.device-list__title {
+  margin: 0;
+  font-size: 16px;
+}
+.device-list__vendor {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-faint);
+  background: var(--bg);
+  padding: 1px 8px;
+  border-radius: 999px;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vendor-list__empty,
+.device-list__empty {
+  color: var(--text-faint);
+  font-size: 13px;
+}
+.vendor-list__items,
+.device-list__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.vendor-list__item,
+.device-list__item {
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.15s, border-color 0.15s;
+}
+.vendor-list__item:hover,
+.device-list__item:hover {
+  background: var(--bg-hover);
+}
+.vendor-list__item.active,
+.device-list__item.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Деталь устройства (справа). */
+.device-detail__head {
+  margin-bottom: 8px;
+}
+.device-detail__name {
+  margin: 0;
+  font-size: 20px;
+  font-family: var(--mono);
+  word-break: break-all;
+}
+.device-detail__name-vendor {
+  color: var(--text-faint);
+}
+.device-detail__name-device {
+  color: var(--accent);
+}
+.device-detail__h {
+  margin: 22px 0 10px;
+  font-size: 16px;
+}
+.device-detail__desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.device-detail__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.device-detail__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 14px;
+}
+.device-detail__field-name {
+  font-family: var(--mono);
+  font-weight: 600;
+  color: var(--accent);
+}
+.device-detail__req {
+  color: var(--danger);
+}
+.device-detail__field-type {
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+.device-detail__field-desc {
+  color: var(--text-dim);
+}

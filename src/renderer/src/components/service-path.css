@@ -1,0 +1,25 @@
+/* ServicePath — цветной путь services.<sid>.devices.<did>[: action]. */
+
+.svc-path {
+  word-break: break-all;
+}
+
+.svc-path__static {
+  color: var(--text-faint);
+}
+
+.svc-path__sid {
+  color: var(--yellow);
+}
+
+.svc-path__did {
+  color: var(--blue);
+}
+
+.svc-path__target {
+  color: var(--accent);
+}
+
+.svc-path__action {
+  color: var(--accent);
+}

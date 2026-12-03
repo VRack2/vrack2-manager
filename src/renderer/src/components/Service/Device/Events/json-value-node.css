@@ -1,0 +1,113 @@
+/* JsonValueNode — раскрывающееся JSON-дерево значений. */
+
+.jv-node {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.jv-node__head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.jv-node__head--leaf {
+  cursor: default;
+}
+
+.jv-node__caret {
+  flex: none;
+  width: 0;
+  height: 0;
+  border-left: 6px solid var(--text-faint);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  transition: transform 0.12s;
+}
+
+.jv-node__caret.open {
+  transform: rotate(90deg);
+}
+
+.jv-node__key {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.jv-node__meta {
+  color: var(--text-dim);
+}
+
+.jv-node__children {
+  margin-left: 20px;
+}
+
+.jv-node__value--num,
+.jv-node__value--str,
+.jv-node__value--bool {
+  font-weight: 700;
+}
+
+.jv-node__value--num {
+  color: var(--yellow);
+}
+.jv-node__value--str {
+  color: var(--green);
+}
+.jv-node__value--bool {
+  color: var(--code-bool);
+}
+.jv-node__value--null {
+  color: var(--text-faint);
+  font-style: italic;
+}
+
+/* Светлые темы: статусные токены приглушённые — для JSON берём яркие. */
+[data-theme='light'] .jv-node__value--num {
+  color: #ea580c;
+}
+[data-theme='light'] .jv-node__value--str {
+  color: #12944a;
+}
+[data-theme='light'] .jv-node__value--bool {
+  color: #c026d3;
+}
+[data-theme='light'] .jv-node__value--null {
+  color: #64748b;
+}
+
+/* phpBB — классика форума: тёмно-оранжевый/тёмно-синий/фиолетовый. */
+[data-theme='phpbb'] .jv-node__value--num {
+  color: #c04500;
+}
+[data-theme='phpbb'] .jv-node__value--str {
+  color: #157a3a;
+}
+[data-theme='phpbb'] .jv-node__value--bool {
+  color: #7d3c98;
+}
+[data-theme='phpbb'] .jv-node__value--null {
+  color: #5b7083;
+}
+
+/* RP-GREEN — салатная промышленная: насыщенный зелёный и тёплые тона. */
+[data-theme='rp-green'] .jv-node__value--num {
+  color: #b45309;
+}
+[data-theme='rp-green'] .jv-node__value--str {
+  color: #1d8a2f;
+}
+[data-theme='rp-green'] .jv-node__value--bool {
+  color: #a2288f;
+}
+[data-theme='rp-green'] .jv-node__value--null {
+  color: #5f6f55;
+}

@@ -1,0 +1,54 @@
+/* DeviceInfoPanel — карточка информации об устройстве. */
+
+.dev-info {
+  min-width: 0;
+}
+
+.dev-info__notice {
+  margin: 8px 0;
+  color: var(--text-faint);
+  font-size: 14px;
+}
+
+.dev-info__card {
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-panel);
+}
+
+.dev-info__title {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.dev-info__vendor {
+  color: var(--blue);
+}
+
+.dev-info__name {
+  color: var(--blue);
+}
+
+.dev-info__desc {
+  margin: 0 0 8px;
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+.dev-info__hr {
+  margin: 16px 0;
+  border: none;
+  border-top: 1px solid var(--border);
+}
+
+.dev-info__section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 600;
+}

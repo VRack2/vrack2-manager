@@ -1,0 +1,15 @@
+/* Страница «MCP сервер»: одна центрированная колонка (статус + журнал). */
+
+.mcp-view {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 28px;
+  background: var(--bg-elev);
+}
+
+.mcp-view > * {
+  max-width: 860px;
+  margin-left: auto;
+  margin-right: auto;
+}

@@ -1,0 +1,70 @@
+/* Кнопки управления сервисом: blue check, green start, red stop, yellow restart, gray clear. */
+.svc-controls {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.svc-controls__btn {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--accent-text);
+  transition: filter 0.15s, transform 0.05s;
+}
+.svc-controls__btn:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+.svc-controls__btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.svc-controls__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.svc-controls__btn--check {
+  background: var(--info);
+}
+.svc-controls__btn--start {
+  background: var(--ok);
+}
+.svc-controls__btn--stop {
+  background: var(--danger);
+}
+.svc-controls__btn--restart {
+  background: var(--warn);
+  color: #1c1a12;
+}
+.svc-controls__btn--clear {
+  width: auto;
+  padding: 0 12px;
+  gap: 8px;
+  background: var(--bg-active);
+  color: var(--text-dim);
+}
+
+.svc-controls__clear-text {
+  font-size: 13px;
+}
+
+.svc-controls__badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 15px;
+  height: 15px;
+  border-radius: 8px;
+  background: var(--danger);
+  color: var(--accent-text);
+  font-size: 10px;
+  line-height: 15px;
+  padding: 0 3px;
+  text-align: center;
+}

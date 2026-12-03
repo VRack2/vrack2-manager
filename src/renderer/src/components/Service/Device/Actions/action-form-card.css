@@ -1,0 +1,63 @@
+/* ActionFormCard — карточка выбранного экшена: путь, поля, отправка. */
+
+.act-form {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.act-form__path {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--bg-hover);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.act-form__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+
+.act-form__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.act-form__footer {
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.act-form__submit {
+  padding: 9px 20px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.act-form__submit:hover {
+  filter: brightness(1.08);
+}
+
+.act-form__submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.act-form__error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 13.5px;
+}

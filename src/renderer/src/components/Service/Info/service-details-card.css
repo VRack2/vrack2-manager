@@ -1,0 +1,51 @@
+/* ServiceDetailsCard — карточка «label → значение» (шелл — общий .card). */
+.svc-card {
+  padding: 4px 16px 8px;
+}
+.svc-card__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 0 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+}
+.svc-card__icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-dim);
+}
+.svc-card__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13.5px;
+}
+.svc-card__row:last-child {
+  border-bottom: none;
+}
+.svc-card__label {
+  color: var(--text-dim);
+}
+.svc-card__value {
+  color: var(--text);
+  font-weight: 600;
+  text-align: right;
+  word-break: break-word;
+}
+/* Длинные пути: обрезается начало, виден конец (ellipsis слева). */
+.svc-card__value--path {
+  flex: 1;
+  min-width: 0;
+  word-break: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  direction: rtl;
+  text-align: start;
+}

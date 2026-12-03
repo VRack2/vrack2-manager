@@ -1,0 +1,74 @@
+/* DeviceChannelChips — чипы каналов устройства (terminal/notify/.../render). */
+
+.dev-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dev-chips__chip {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+/* Нейтральные каналы — через токены, чтобы чипы были видны в обеих темах. */
+.dev-chips__chip.is-neutral {
+  border-color: var(--border);
+  color: var(--text-dim);
+}
+.dev-chips__chip.is-info {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.dev-chips__chip.is-warn {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+.dev-chips__chip.is-danger {
+  border-color: var(--red);
+  color: var(--red);
+}
+.dev-chips__chip.is-ok {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.dev-chips__chip.active.is-neutral {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+.dev-chips__chip.active.is-info {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--accent-text);
+}
+.dev-chips__chip.active.is-warn {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #1b1405;
+}
+.dev-chips__chip.active.is-danger {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--accent-text);
+}
+.dev-chips__chip.active.is-ok {
+  background: var(--green);
+  border-color: var(--green);
+  color: #08150e;
+}
+
+/* Светлые темы: зелёный — тёмный тон, нужен белый текст. */
+[data-theme='light'] .dev-chips__chip.active.is-ok,
+[data-theme='phpbb'] .dev-chips__chip.active.is-ok,
+[data-theme='rp-green'] .dev-chips__chip.active.is-ok {
+  color: #ffffff;
+}

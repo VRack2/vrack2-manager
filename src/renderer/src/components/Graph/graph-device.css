@@ -1,0 +1,53 @@
+/* GraphDevice: device card with header (id) and footer (type). */
+.graph-device {
+  position: absolute;
+  background: #2c2d33;
+  border: 1px solid #3a3b42;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  cursor: grab;
+  user-select: none;
+}
+.graph-device:active {
+  cursor: grabbing;
+}
+/* Selected for a group drag: painted red. */
+.graph-device.is-selected {
+  border-color: var(--danger, #ff6369);
+  box-shadow:
+    0 0 0 1px var(--danger, #ff6369),
+    0 0 14px rgba(255, 99, 105, 0.45),
+    0 6px 18px rgba(0, 0, 0, 0.25);
+}
+.graph-device.is-selected .graph-device-header {
+  color: var(--danger, #ff6369);
+}
+/* Pinned card (local device scheme): dragging disabled, no grab cursor. */
+.graph-device.is-static,
+.graph-device.is-static:active {
+  cursor: default;
+}
+.graph-device-header,
+.graph-device-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+}
+.graph-device-header {
+  top: 0;
+  font-size: calc(var(--gu, 44px) * 0.41);
+  font-weight: 700;
+  color: #f2f2f4;
+}
+.graph-device-footer {
+  font-size: calc(var(--gu, 44px) * 0.3);
+  color: #7d7e86;
+}
+/* Compact card (local scheme neighbor): header + connected ports only. */
+.graph-device.is-compact .graph-device-header {
+  font-size: calc(var(--gu, 44px) * 0.32);
+  text-transform: uppercase;
+}

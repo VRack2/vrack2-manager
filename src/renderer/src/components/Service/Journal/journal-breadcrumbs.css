@@ -1,0 +1,42 @@
+/* JournalBreadcrumbs — путь drill-down над таймлайном журнала. */
+.jrn-bc {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 12px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.jrn-bc__crumb {
+  display: inline-flex;
+  align-items: center;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.jrn-bc__crumb:hover:enabled {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.jrn-bc__crumb:disabled {
+  cursor: default;
+}
+.jrn-bc__crumb.current {
+  color: var(--text);
+}
+
+.jrn-bc__sep {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-faint);
+}

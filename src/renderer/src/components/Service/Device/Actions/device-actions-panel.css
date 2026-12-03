@@ -1,0 +1,43 @@
+/* DeviceActionsPanel — корень вкладки «Экшены»: две панели. */
+
+.dev-act {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+/* Список экшенов прижимается к верху и «едет» вместе со скроллом страницы. */
+.dev-act__left {
+  position: sticky;
+  top: 0;
+}
+
+.dev-act__right {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dev-act__notice {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--danger);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 13.5px;
+}
+
+.dev-act__pick {
+  margin: 0;
+  padding: 26px 14px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-faint);
+  font-size: 14px;
+  text-align: center;
+}

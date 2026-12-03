@@ -1,0 +1,6 @@
+/* GraphEdge: connection bezier between port anchors. */
+/* Edges float above the devices — keep them translucent so the devices
+   underneath stay readable. */
+.graph-edge {
+  opacity: 0.55;
+}

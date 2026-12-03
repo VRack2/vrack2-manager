@@ -1,0 +1,15 @@
+/* selectable строки списков (KeyList, CommandList): рамка/hover/active.
+   Виджет держит свой layout-класс, .list-item — общий интерактив. */
+.list-item {
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.list-item:hover {
+  background: var(--bg-hover);
+}
+.list-item.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}

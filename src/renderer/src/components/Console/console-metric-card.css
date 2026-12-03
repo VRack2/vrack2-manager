@@ -1,0 +1,31 @@
+/* ConsoleMetricCard — карточка прикреплённого набора метрик: хедер с кнопкой
+   «Открепить» слева и путь, ниже — Дека графика. */
+
+.console-metric {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.console-metric__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--bg-hover);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 13px;
+  word-break: break-all;
+}
+
+/* remove button: shared .unpin-btn (styles/unpin-button.css, imported by the card). */
+
+.console-metric__metrics {
+  color: var(--accent);
+}
+
+.console-metric__deck {
+  padding: 14px;
+}

@@ -1,0 +1,18 @@
+/* DeviceInfoEntry — строка экшена/метрики/опции. */
+
+.dev-entry {
+  margin: 6px 0 6px 12px;
+  font-size: 14px;
+}
+
+.dev-entry__name {
+  color: var(--text);
+}
+
+.dev-entry__type {
+  color: var(--text-faint);
+}
+
+.dev-entry__desc {
+  color: var(--text-dim);
+}

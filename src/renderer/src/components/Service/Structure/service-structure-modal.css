@@ -1,0 +1,59 @@
+/* ServiceStructureModal: full-screen graph canvas, no outer frame. */
+.svc-structure {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  background: #232428;
+  /* Overlay закрывает и полосу topbar. В Tauri это безопасно: drag-область
+     живёт только на <header> (data-tauri-drag-region), а не на всём окне,
+     так что кнопки тулбара под оверлеем получают свои события. */
+}
+.svc-structure__close {
+  display: grid;
+  place-items: center;
+  background: #2c2d33;
+  border: 1px solid #3a3b42;
+  color: #c8c8ce;
+  padding: 6px;
+  border-radius: 7px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.svc-structure__close:hover {
+  background: #3a3b45;
+  color: var(--accent-text);
+  border-color: #4a4b55;
+}
+/* Save-layout button next to close: same chrome, accent when pending,
+   green tick on success, red on error (message in the title tooltip). */
+.svc-structure__save {
+  display: grid;
+  place-items: center;
+  background: #2c2d33;
+  border: 1px solid #3a3b42;
+  color: #c8c8ce;
+  padding: 6px;
+  border-radius: 7px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.svc-structure__save:hover:not(:disabled) {
+  background: #3a3b45;
+  color: var(--accent-text);
+  border-color: #4a4b55;
+}
+.svc-structure__save:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.svc-structure__save--saved {
+  color: #46c98a;
+  border-color: #46c98a;
+}
+.svc-structure__save--error {
+  color: #ff6369;
+  border-color: #ff6369;
+}

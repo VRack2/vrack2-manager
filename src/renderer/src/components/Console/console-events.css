@@ -1,0 +1,20 @@
+/* Просмотр событий в консоли: EventsViewer в узкой колонке. */
+
+.console-events {
+  margin-top: 0;
+}
+
+/* Узкая колонка консоли: путь с #id и временем занимают первую строку,
+   сообщение — всю вторую, а не сжимаются в столбик букв. */
+.console-events .events-viewer__list .dev-event__head {
+  flex-wrap: wrap;
+}
+
+.console-events .events-viewer__list .dev-event__message {
+  flex-basis: 100%;
+  order: 3;
+}
+
+.console-events .events-viewer__list .dev-event__meta {
+  order: 2;
+}

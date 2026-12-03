@@ -1,0 +1,111 @@
+/* DevicePortsPanel — корень вкладки «Порты»: две панели, как у «Экшенов» —
+   слева список выходов, справа подсказка (пока ничего не захвачено). */
+
+.dev-ports {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 420px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.dev-ports__left {
+  position: sticky;
+  top: 0;
+}
+
+.dev-ports__right {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dev-ports__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+
+.dev-ports__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.dev-ports__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dev-ports__row {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.dev-ports__row:hover {
+  background: var(--bg-hover);
+}
+
+.dev-ports__item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  padding: 9px 10px;
+}
+
+.dev-ports__name {
+  font-size: 14px;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.dev-ports__type {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.dev-ports__desc {
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+
+.dev-ports__pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  flex: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.dev-ports__pin:hover {
+  color: var(--accent);
+}
+
+.dev-ports__pin.pinned {
+  color: var(--ok);
+}
+
+.dev-ports__empty {
+  margin: 0;
+  color: var(--text-faint);
+  font-size: 13.5px;
+}

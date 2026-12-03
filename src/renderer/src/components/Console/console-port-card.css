@@ -1,0 +1,113 @@
+/* ConsolePortCard — карточка прикреплённого выхода: хедер с кнопкой
+   «Открепить», путём и кнопкой захвата, ниже — результат с меткой времени. */
+
+.console-port {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.console-port__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--bg-hover);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 13px;
+  word-break: break-all;
+}
+
+/* remove button: shared .unpin-btn (styles/unpin-button.css, imported by the card). */
+
+.console-port__port {
+  color: var(--accent);
+}
+
+.console-port__play {
+  margin-left: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-active);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.console-port__play:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.console-port__play.is-listening {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.console-port__result {
+  padding: 10px 14px;
+}
+
+.console-port__time {
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.console-port__pre {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-sunken);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* ANSI-токены результата (ansi-lines.js): утилитные цвета темы. */
+.console-port__tok--green {
+  color: var(--green);
+}
+
+.console-port__tok--red {
+  color: var(--red);
+}
+
+.console-port__tok--yellow {
+  color: var(--yellow);
+}
+
+.console-port__tok--blue {
+  color: var(--blue);
+}
+
+.console-port__tok--magenta {
+  color: var(--accent);
+}
+
+.console-port__tok--cyan {
+  color: var(--accent-2);
+}
+
+.console-port__tok--dim,
+.console-port__tok--faint {
+  color: var(--text-dim);
+}
+
+.console-port__error {
+  margin: 0;
+  padding: 10px 14px;
+  color: var(--danger);
+  font-size: 13px;
+}

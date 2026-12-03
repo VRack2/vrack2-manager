@@ -1,0 +1,335 @@
+/* Страница сервиса: панель слева + область «Информация» справа. */
+.svc-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+/* Светлая тема: вторая панель — белая, третья — чуть темнее. */
+[data-theme='light'] .svc-page {
+  background: var(--bg-hover);
+}
+[data-theme='light'] .svc-view {
+  background: var(--bg-elev);
+}
+
+/* Средняя панель сервиса: ширина подбирается по контенту (не раздувается, максимум 380px). */
+.svc-view {
+  height: 100%;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  width: auto;
+  max-width: 380px;
+  overflow: hidden auto;
+  border-right: 1px solid var(--border);
+  background: var(--bg);
+  padding: 16px 14px;
+}
+
+.svc-view__error {
+  color: var(--danger);
+  font-size: 13px;
+  margin: 12px 0 0;
+}
+
+.svc-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Заголовок не участвует в расчёте ширины панели (width: 0 + min-width: 100%):
+   панель подбирается прочим контентом, а длинное имя обрезается по её краю. */
+.svc-panel__head {
+  width: 0;
+  min-width: 100%;
+  margin-bottom: 18px;
+}
+
+.svc-panel__title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.svc-panel__id {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.svc-panel__section {
+  margin-bottom: 10px;
+}
+
+.svc-panel__section-title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+/* Разделы сервиса: стиль как у пунктов «VRack2 Сервис» (sess-nav__item), свой — только счетчик. */
+.svc-panel__menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.svc-panel__menu-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.svc-panel__menu-count {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+/* Устройства сервиса: id + vendor.type + бейджи m/a. */
+/* Каждое устройство — отдельная карточка, как группа в списке сервисов. */
+.svc-panel__devices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.svc-panel__devices > li {
+  background: var(--bg-elev);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.svc-panel__device {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 10px 10px 10px 4px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.svc-panel__device-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Дерево устройств: caret разворота + подвкладки разделов устройства. */
+.svc-panel__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.svc-panel__tree-actions {
+  display: flex;
+  gap: 4px;
+}
+
+/* Панель «поиск + кнопки дерева» — один ряд, прозрачная, просто лежит
+   на фоне панели. */
+.svc-panel__filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0 2px;
+  background: transparent;
+}
+
+.svc-panel__filter {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 5px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  outline: none;
+}
+
+.svc-panel__filter::placeholder {
+  color: var(--text-faint);
+}
+
+/* Кнопки дерева — как кнопки в шапке списка сервисов: прозрачные, без
+   рамки, 20×18. */
+.svc-panel__list-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.svc-panel__list-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+/* Строка устройства — как «папка» в списке сервисов: caret внутри строки,
+   фон/активность на всей строке. */
+.svc-panel__device-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding-left: 8px;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s;
+}
+.svc-panel__device-row:hover {
+  background: var(--bg-hover);
+}
+/* Выбранное устройство — только акцентная рамка, фон строки не меняется. */
+.svc-panel__device-row:has(.svc-panel__device.active) {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.svc-panel__caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+
+.svc-panel__caret:hover {
+  color: var(--text);
+}
+
+.svc-panel__caret .icon {
+  transform: rotate(-90deg);
+  transition: transform 0.15s;
+}
+
+.svc-panel__caret.open .icon {
+  transform: rotate(0deg);
+}
+
+/* Подвкладки устройства — впритык, без отступа и линейки, как сервисы
+   внутри папки. */
+.svc-panel__subtabs {
+  list-style: none;
+  margin: 2px 0 4px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.svc-panel__subtab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.svc-panel__subtab-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-faint);
+}
+
+.svc-panel__subtab:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+/* Активная подвкладка — сплошная акцентная плашка, как у сервиса. */
+.svc-panel__subtab.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.svc-panel__subtab.active .svc-panel__subtab-icon {
+  color: var(--accent-text);
+}
+
+.svc-panel__device-id {
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.svc-panel__device-type {
+  font-size: 12px;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.svc-panel__badge {
+  flex-shrink: 0;
+  min-width: 20px;
+  height: 20px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  color: var(--accent-text);
+}
+.svc-panel__badge--metrics {
+  background: var(--accent);
+}
+.svc-panel__badge--actions {
+  background: var(--ok);
+  color: #10231a;
+}
+
+.svc-panel__empty {
+  margin: 4px 0;
+  color: var(--text-faint);
+  font-size: 13px;
+}

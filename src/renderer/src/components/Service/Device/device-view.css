@@ -1,0 +1,78 @@
+/* DeviceView — страница устройства сервиса: заголовок, вкладки, содержимое. */
+
+.svc-dev {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+}
+
+.svc-dev__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.svc-dev__title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  word-break: break-all;
+}
+
+.svc-dev__path {
+  color: var(--text-faint);
+}
+
+.svc-dev__sid {
+  color: var(--yellow);
+}
+
+.svc-dev__id {
+  color: var(--blue);
+}
+
+/* Табы страницы устройства временно скрыты: навигация по разделам — дерево
+устройств в левой панели. Для возврата убрать display:none. */
+.svc-dev__tabs {
+  display: none;
+  justify-content: center;
+  gap: 4px;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 5px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.svc-dev__tab {
+  padding: 8px 22px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.svc-dev__tab:hover {
+  color: var(--text);
+}
+
+.svc-dev__tab.active {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
+.svc-dev__wip {
+  margin: 8px 0;
+  color: var(--text-faint);
+  font-size: 14px;
+}

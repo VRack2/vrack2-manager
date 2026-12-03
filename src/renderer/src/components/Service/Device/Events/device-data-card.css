@@ -1,0 +1,36 @@
+/* DeviceDataCard — карточка «Данные» (shares render-канала). */
+
+.dev-data {
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-panel);
+  overflow: hidden;
+}
+
+.dev-data__title {
+  margin: 0;
+  padding: 12px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+}
+
+.dev-data__body {
+  padding: 12px 16px;
+  background: #12141a;
+}
+
+/* В светлых темах тёмная «консольная» подложка неуместна: белый фон. */
+[data-theme='light'] .dev-data__body,
+[data-theme='phpbb'] .dev-data__body,
+[data-theme='rp-green'] .dev-data__body {
+  background: var(--bg-elev);
+}
+
+.dev-data__empty {
+  margin: 0;
+  color: var(--text-faint);
+  font-size: 13.5px;
+}

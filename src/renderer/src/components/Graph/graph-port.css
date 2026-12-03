@@ -1,0 +1,27 @@
+/* GraphPort: one port row inside a device column. */
+.graph-port {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  background: #1b1c20;
+  border: 1px solid #2e2f35;
+  border-radius: 7px;
+  font-size: calc(var(--gu, 44px) * 0.36);
+  color: #e8e8ec;
+}
+/* Output port labels hug the right edge (dot side), inputs hug the left. */
+.graph-port:not(.is-input) {
+  justify-content: flex-end;
+}
+.graph-port-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.graph-port.is-input .graph-port-label {
+  padding: 0 8px 0 20px;
+}
+.graph-port:not(.is-input) .graph-port-label {
+  padding: 0 20px 0 8px;
+}

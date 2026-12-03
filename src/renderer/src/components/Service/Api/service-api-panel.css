@@ -1,0 +1,27 @@
+/* ServiceApiPanel: список команд внутреннего API сервиса + деталь команды. */
+.svc-api {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  position: relative;
+}
+.svc-api__list {
+  width: 380px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 20px;
+}
+.svc-api__detail {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 24px 28px;
+  background: var(--bg-elev);
+}
+.svc-api__empty {
+  color: var(--text-faint);
+  font-size: 14px;
+}
+/* Error toast: shared .view-error (styles/view-error.css, imported in main.js). */

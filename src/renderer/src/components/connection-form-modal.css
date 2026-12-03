@@ -1,0 +1,41 @@
+/* ConnectionFormModal form content (shell lives in Modal/modal-base.css). */
+.conn-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.conn-form__field label {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.conn-form__field input,
+.conn-form__field textarea {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 9px 11px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.conn-form__field input:focus,
+.conn-form__field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.conn-form__field small {
+  color: var(--text-faint);
+  font-size: 12px;
+}
+
+.conn-form__error {
+  margin: 0;
+  color: var(--red);
+  font-size: 13px;
+}

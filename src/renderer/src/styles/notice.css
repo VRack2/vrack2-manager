@@ -1,0 +1,9 @@
+/* Общий «заглушка/пусто» блок (notice) для панелей: одинаковая рамка и типографика. */
+.notice {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-faint);
+  font-size: 13px;
+}

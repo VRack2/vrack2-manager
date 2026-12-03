@@ -1,0 +1,9 @@
+/* DeviceSchemePanel — локальная схема подключения устройства на его странице. */
+.dev-scheme {
+  display: flex;
+  flex: 1;
+  min-height: 320px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}

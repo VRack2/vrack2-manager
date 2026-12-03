@@ -1,0 +1,13 @@
+/* GraphPortGroup: uppercase group header inside a device column. */
+.graph-group-title {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  padding: 0 2px;
+  box-sizing: border-box;
+  font-size: calc(var(--gu, 44px) * 0.3);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #8b8c94;
+  text-transform: uppercase;
+}

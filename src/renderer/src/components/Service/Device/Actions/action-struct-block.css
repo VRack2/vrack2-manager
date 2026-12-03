@@ -1,0 +1,31 @@
+/* ActionStructBlock — дерево правил экшена («Структура запроса»). */
+
+.act-struct {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.act-struct--nested {
+  margin-left: 18px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border);
+}
+
+.act-struct__name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.act-struct__type {
+  color: var(--text-dim);
+}
+
+.act-struct__empty {
+  margin: 0;
+  color: var(--text-faint);
+  font-size: 13px;
+}

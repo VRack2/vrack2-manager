@@ -1,0 +1,66 @@
+/* ServiceInfoPanel — правая область «Информация» страницы сервиса. */
+.svc-info {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+}
+.svc-info__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.svc-info__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+}
+.svc-info__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.svc-info__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+.svc-info__status.is-run {
+  color: var(--ok);
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 8%, transparent);
+}
+.svc-info__status.is-run .svc-info__dot {
+  background: var(--ok);
+}
+.svc-info__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+.svc-info__desc-text {
+  margin: 0;
+  padding: 12px 0 6px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-dim);
+  white-space: pre-line;
+  word-break: break-word;
+}
+@media (min-width: 1100px) {
+  .svc-info__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}

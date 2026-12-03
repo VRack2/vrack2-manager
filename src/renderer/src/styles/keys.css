@@ -1,0 +1,150 @@
+/* Key manager: middle (list) + right (detail). */
+.keys-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+}
+.keys-view__middle {
+  width: 380px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 20px;
+}
+.keys-view__right {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 24px 28px;
+  background: var(--bg-elev);
+}
+.keys-view__empty {
+  color: var(--text-faint);
+  font-size: 14px;
+}
+/* Error toast: shared .view-error (styles/view-error.css, imported in main.js). */
+
+/* Level badge styles live in components/Keys/level-badge.css (imported by LevelBadge.vue). */
+
+/* Key list (middle) */
+.key-list__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.key-list__title {
+  margin: 0;
+  font-size: 18px;
+}
+.key-list__empty {
+  color: var(--text-faint);
+  font-size: 14px;
+}
+.key-list__group {
+  margin-bottom: 14px;
+}
+.key-list__group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  margin-bottom: 6px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+}
+.key-list__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.key-list__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+}
+/* hover/active: shared .list-item (styles/list-items.css, imported in main.js). */
+.key-list__name {
+  font-weight: 600;
+  font-size: 14px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.key-list__kid {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Key detail (right) */
+.key-detail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.key-detail__name {
+  margin: 0;
+  font-size: 20px;
+}
+.key-detail__rows {
+  margin: 0 0 16px;
+}
+.key-detail__row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.key-detail__row dt {
+  font-size: 12px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.key-detail__row dd {
+  margin: 0;
+  font-size: 14px;
+}
+.key-detail__private {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 16px;
+}
+.key-detail__private-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--danger);
+}
+.key-detail__warning {
+  margin-right: 6px;
+  vertical-align: -2px;
+}
+.key-detail__actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* Key form modal styles live in components/Keys/key-form-modal.css
+   (imported by KeyFormModal.vue); the shell is Modal/modal-base.css. */
+.mono {
+  font-family: var(--mono);
+}

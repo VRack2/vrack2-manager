@@ -1,0 +1,58 @@
+/* GraphCanvas: canvas frame, world transform, dashed grid, edge layer, auto button. */
+.graph-canvas {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  background: #232428;
+  overflow: hidden;
+  cursor: grab;
+}
+.graph-canvas:active {
+  cursor: grabbing;
+}
+.graph-toolbar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.graph-auto {
+  background: #2c2d33;
+  border: 1px solid #3a3b42;
+  color: #c8c8ce;
+  padding: 6px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  user-select: none;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.graph-auto:hover {
+  background: #3a3b45;
+  color: var(--accent-text);
+  border-color: #4a4b55;
+}
+.graph-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* No will-change/transform-3d here: the world is a huge layer (thousands
+     of px), and promoting it makes Chromium repaint it asynchronously in
+     raster tiles — panning/zooming visibly fills the picture in chunks. */
+}
+.graph-grid,
+.graph-edges {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.graph-edges {
+  overflow: visible;
+}

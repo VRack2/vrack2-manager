@@ -1,0 +1,34 @@
+/* Страница «Сервер»: системная информация + графики мониторинга. */
+.srv-page {
+  padding: 20px;
+  overflow: auto;
+}
+.srv-page__grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .srv-page__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Панель системной информации: карточки — компонент ServiceDetailsCard
+   (.svc-card, шелл — общий .card из styles/cards.css). */
+.srv-info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Колонка с графиками. */
+.srv-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Notice (заглушка вместо графиков): shared .notice (styles/notice.css). */

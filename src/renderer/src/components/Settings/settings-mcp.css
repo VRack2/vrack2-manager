@@ -1,0 +1,64 @@
+/* SettingsMcp — порт/интерфейс/токен встроенного MCP-сервера. */
+
+.settings-mcp__hint {
+  margin: 0 0 12px;
+  color: var(--text-faint);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.settings-mcp__field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+.settings-mcp__field input {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.settings-mcp__field input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.settings-mcp__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.settings-mcp__save {
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.settings-mcp__save:hover {
+  filter: brightness(1.08);
+}
+
+.settings-mcp__ok {
+  color: var(--green);
+  font-size: 13px;
+}
+
+.settings-mcp__err {
+  color: var(--red);
+  font-size: 13px;
+}

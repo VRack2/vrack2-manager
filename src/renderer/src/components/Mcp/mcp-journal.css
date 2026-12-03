@@ -1,0 +1,137 @@
+/* McpJournal — журнал обращений к встроенному MCP-серверу. */
+
+.mcp-journal {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-panel);
+  overflow: hidden;
+}
+
+.mcp-journal__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.mcp-journal__title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.mcp-journal__count {
+  font-size: 12.5px;
+  color: var(--text-faint);
+  background: var(--bg-active);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.mcp-journal__clear {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.mcp-journal__clear:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--red);
+}
+
+.mcp-journal__clear:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.mcp-journal__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mcp-journal__row {
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.mcp-journal__row:hover {
+  background: var(--bg-hover);
+}
+
+.mcp-journal__head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 9px 14px;
+  font-size: 13.5px;
+}
+
+.mcp-journal__tool {
+  font-family: var(--mono);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.mcp-journal__status {
+  color: var(--green);
+  font-size: 12.5px;
+}
+
+.mcp-journal__row.is-error .mcp-journal__status {
+  color: var(--red);
+}
+
+.mcp-journal__time {
+  margin-left: auto;
+  color: var(--text-faint);
+  font-size: 12.5px;
+}
+
+.mcp-journal__ms {
+  color: var(--text-faint);
+  font-size: 12.5px;
+  min-width: 52px;
+  text-align: right;
+}
+
+.mcp-journal__body {
+  padding: 4px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mcp-journal__label {
+  font-size: 12px;
+  color: var(--text-faint);
+  margin-bottom: 4px;
+}
+
+.mcp-journal__block pre {
+  margin: 0;
+  padding: 10px 12px;
+  background: #12141a;
+  border-radius: var(--radius-sm);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mcp-journal__empty {
+  margin: 0;
+  padding: 16px;
+  color: var(--text-faint);
+  font-size: 13.5px;
+}

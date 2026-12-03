@@ -1,0 +1,47 @@
+/* ConsoleSharesCard — онлайн-данные (shares) консоли, сгруппированные по сервису. */
+
+.console-shares {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.console-shares__group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.console-shares__path {
+  padding: 8px 14px;
+  background: var(--bg-hover);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 13px;
+  word-break: break-all;
+}
+
+/* Path header colors: shared ServicePath (components/service-path.css). */
+.console-shares__dev {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.console-shares__dev:last-child {
+  border-bottom: none;
+}
+
+.console-shares__dev-path {
+  font-family: var(--mono);
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.console-shares__did {
+  color: var(--blue);
+}
+
+.console-shares__body {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}

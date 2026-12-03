@@ -1,0 +1,164 @@
+/* ServiceJournalPanel — раздел «Журнал» сервиса: фильтры, таймлайн, таблица. */
+.svc-jrn {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  overflow: hidden;
+}
+.svc-jrn__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.svc-jrn__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ----------------------------- controls ------------------------------ */
+.svc-jrn__controls {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.svc-jrn__field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+}
+.svc-jrn__field:focus-within {
+  border-color: var(--accent);
+}
+.svc-jrn__field-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.svc-jrn__field-select {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 0 22px 0 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%238b8c94' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 4px center;
+  cursor: pointer;
+}
+.svc-jrn__field-select:focus {
+  outline: none;
+}
+.svc-jrn__field-select option {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.svc-jrn__bucket-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 7px 5px 10px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+.svc-jrn__bucket-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  cursor: pointer;
+  padding: 0;
+}
+.svc-jrn__bucket-clear:hover:enabled {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.svc-jrn__refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 0;
+}
+.svc-jrn__refresh:hover:enabled {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.svc-jrn__refresh:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.svc-jrn__spin {
+  animation: svc-jrn-spin 1s linear infinite;
+}
+@keyframes svc-jrn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ------------------------------- body -------------------------------- */
+.svc-jrn__body {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* Пока запрос в полёте — блокируем область: флаг `loading` вместе с
+   нативным disabled на элементах управления исключает гонку ввода. */
+.svc-jrn__body.blocked {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.svc-jrn__notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+  color: var(--text-faint);
+}
+.svc-jrn__notice--error {
+  color: var(--danger);
+}

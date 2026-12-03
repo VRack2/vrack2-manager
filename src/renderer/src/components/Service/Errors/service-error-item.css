@@ -1,0 +1,103 @@
+/* ServiceErrorItem — одна ошибка сервиса (рекурсивно для вложенных). */
+.svc-error {
+  padding: 10px 14px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+.svc-error--sub {
+  padding: 8px 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+}
+.svc-error__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.svc-error__text {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  row-gap: 4px;
+  color: var(--text);
+  line-height: 1.4;
+}
+.svc-error__name {
+  color: var(--text-dim);
+}
+.svc-error__name::after {
+  content: "—";
+  color: var(--text-faint);
+  margin-left: 8px;
+}
+.svc-error__short {
+  padding: 1px 8px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 600;
+  font-size: 12px;
+}
+.svc-error__code {
+  color: var(--text-faint);
+}
+.svc-error__sub-count {
+  padding: 1px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 12px;
+}
+.svc-error__message {
+  flex-basis: 100%;
+  color: var(--text-dim);
+}
+.svc-error__toggle {
+  flex: none;
+  padding: 4px 10px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.svc-error__toggle:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.svc-error__body {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.svc-error__detail-key {
+  color: var(--text-dim);
+  font-size: 12px;
+}
+.svc-error__pre {
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text-dim);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+}
+.svc-error__child {
+  border-left: 2px solid var(--danger);
+  padding-left: 10px;
+}

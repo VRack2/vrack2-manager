@@ -1,0 +1,25 @@
+/* PortsHintCard — правая «пустая» панель вкладки «Порты»: пояснение про
+   прикрепление выходов к консоли и захват. */
+
+.ports-hint {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 26px 22px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-dim);
+}
+
+.ports-hint__title {
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ports-hint__text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+}

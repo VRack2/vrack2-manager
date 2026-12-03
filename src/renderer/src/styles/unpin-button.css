@@ -1,0 +1,18 @@
+/* Кнопка-иконка «открепить/убрать» в карточках консоли (импортируют карточки). */
+.unpin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.unpin-btn:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}

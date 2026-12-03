@@ -1,0 +1,27 @@
+/* Level badge (общий: Keys + API). L1 red, L2 yellow, L3 blue, прочее — нейтральный. */
+.level-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.level-badge.lv-1 {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.level-badge.lv-2 {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.level-badge.lv-3 {
+  background: var(--accent-soft);
+  color: var(--info);
+}
+.level-badge.lv-other {
+  background: var(--bg-active);
+  color: var(--text-dim);
+}

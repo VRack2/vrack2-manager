@@ -1,0 +1,16 @@
+/* Connections view wrapper (route '/') */
+.connections-view {
+  flex: 1;
+  overflow: auto;
+  padding: 24px;
+}
+
+.connections-view__error {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  color: var(--danger);
+  background: var(--danger-soft);
+  font-size: 14px;
+}

@@ -1,0 +1,17 @@
+/* Общий шелл карточки: фон, рамка, скругление. Виджеты наносят его вторым
+   классом (class="act-list card"), own-класс задаёт layout и отступы. */
+.card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* Счётчик в заголовке группы списка (KeyList, CommandList). */
+.list-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-faint);
+  background: var(--bg-elev);
+  padding: 1px 7px;
+  border-radius: 999px;
+}

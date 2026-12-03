@@ -1,0 +1,67 @@
+/* ChartToolbar — панель управления графиками (период, обновление, высота, масштаб). */
+.chart-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  padding: 10px 14px;
+}
+.chart-toolbar__group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.chart-toolbar__divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border);
+}
+.chart-toolbar__field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chart-toolbar__label {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.chart-toolbar select {
+  padding: 6px 28px 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 8px center;
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color 0.15s;
+}
+.chart-toolbar select:hover {
+  border-color: var(--accent);
+}
+.chart-toolbar select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.chart-toolbar__valign {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.chart-toolbar__valign:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.chart-toolbar__valign.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}

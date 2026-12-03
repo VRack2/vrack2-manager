@@ -1,0 +1,551 @@
+/* Session layout: left nav + content. */
+.sess-layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+}
+.sess-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Left navigation panel */
+.sess-nav {
+  width: 280px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  background: var(--bg-sunken);
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px 14px;
+  gap: 8px;
+  overflow-y: auto;
+  transition: width 0.15s;
+}
+
+/* Статичная строка кнопок режимов — прилипает к верху при прокрутке.
+   У панели нет верхнего паддинга, sticky смещает по margin-боксу,
+   поэтому полоса прижимается к хедеру без отрицательных маргинов. */
+.sess-nav__tools {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  margin: 0 -12px;
+  padding: 8px 12px 4px;
+  background: var(--bg-sunken);
+  flex: none;
+}
+.sess-nav__tool-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.sess-nav__tool-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.sess-nav__tool-btn.is-on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Свёрнутый режим: только полоса кнопок, остальное скрыто. */
+.sess-nav.is-mini {
+  width: 50px;
+  padding: 0 11px 10px;
+}
+.sess-nav.is-mini .sess-nav__tools {
+  flex-direction: column;
+  margin: 0 -11px;
+}
+.sess-nav.is-mini .sess-nav__services {
+  display: none;
+}
+/* Лампочка состояния + вертикальное имя активного сервиса под кнопками. */
+.sess-nav__mini {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+}
+.sess-nav__mini-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  flex-shrink: 0;
+}
+.sess-nav__mini-dot.run {
+  background: var(--ok);
+}
+.sess-nav__mini-dot.err {
+  background: var(--danger);
+}
+.sess-nav__mini-name {
+  writing-mode: vertical-rl;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+/* Плавающий режим (← включена): слева всегда полоса с кнопками и
+   вертикальным именем сервиса; ≡ показывает/прячет меню — плавающая
+   панель с фоном справа от полосы, поверх контента. */
+.sess-nav.is-float {
+  position: relative;
+  z-index: 60;
+  width: 50px;
+  padding: 0 11px 10px;
+  overflow: visible;
+}
+.sess-nav.is-float .sess-nav__tools {
+  flex-direction: column;
+  margin: 0 -11px;
+}
+/* Фон плавающей панели — лёгкая полупрозрачная вуаль, чтобы контент под
+   панельем не шумел; карточки внутри — свои, с размытием. */
+.sess-nav.is-float .sess-nav__services {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50px;
+  width: 280px;
+  margin: 0;
+  padding: 12px;
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--bg-elev) 60%, transparent);
+  border-right: 1px solid var(--border);
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+.sess-nav.is-float .service-list__top,
+.sess-nav.is-float .service-list__group {
+  background: color-mix(in srgb, var(--bg-elev) 60%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: var(--shadow-sm);
+}
+/* Скрытие — плавный выезд влево; visibility гаснет после анимации. */
+.sess-nav.is-float.is-float-hidden .sess-nav__services {
+  opacity: 0;
+  transform: translateX(-10px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    visibility 0s linear 0.15s;
+}
+/* Статус-строка сессии — в топбаре (Teleport), без рамки и фона. */
+.sess-nav__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  padding: 0 4px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.sess-nav__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  flex-shrink: 0;
+}
+.sess-nav__dot.st-connected {
+  background: var(--ok);
+}
+.sess-nav__dot.st-connecting {
+  background: var(--warn);
+}
+.sess-nav__dot.st-error {
+  background: var(--danger);
+}
+.sess-nav__level {
+  margin-left: 4px;
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.sess-nav__title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+  padding: 0 8px 6px;
+}
+.sess-nav__sections {
+  display: flex;
+  flex-direction: column;
+}
+.sess-nav__services {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -6px;
+  padding: 0 6px;
+}
+.sess-nav__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, color 0.15s;
+}
+.sess-nav__item:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.sess-nav__item.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.sess-nav__item.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.sess-nav__icon {
+  width: 18px;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.sess-nav__stub {
+  padding: 6px 10px;
+  font-size: 12.5px;
+  color: var(--text-faint);
+}
+
+/* Список сервисов (секция «Сервисы»). */
+.service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 4px;
+}
+/* Панель-строка: поиск и кнопки группой на одной светлой карточке. */
+.service-list__top {
+  display: flex;
+  margin-bottom: 10px;
+  padding: 6px 8px;
+  background: var(--bg-elev);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.service-list__header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.service-list__title {
+  flex: 1;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+}
+.service-list__power {
+  display: flex;
+  gap: 2px;
+}
+/* Разделитель между кнопками сворачивания папок и фильтрами запуска. */
+.service-list__power--run {
+  padding-left: 5px;
+  border-left: 1px solid var(--border);
+}
+.service-list__power-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.service-list__power-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.service-list__power-btn.power-on {
+  color: var(--ok);
+  background: var(--ok-soft);
+  border-color: var(--border);
+}
+.service-list__power-btn.power-off {
+  color: var(--text-dim);
+  background: var(--bg);
+  border-color: var(--border);
+}
+.service-list__filter {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+  color: var(--text);
+  font-size: 12.5px;
+  outline: none;
+}
+.service-list__filter::placeholder {
+  color: var(--text-faint);
+}
+.service-list__empty,
+.service-list__error {
+  margin: 2px 0;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  color: var(--text-faint);
+}
+.service-list__error {
+  color: var(--danger);
+}
+.service-list__group {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-elev);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.service-list__group + .service-list__group {
+  margin-top: 10px;
+}
+/* Заголовок-папка: клик сворачивает/разворачивает группу. */
+.service-list__folder {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px 8px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.service-list__folder:hover {
+  background: var(--bg-hover);
+}
+.service-list__folder-caret {
+  display: flex;
+  color: var(--text-dim);
+  transition: transform 0.15s;
+}
+.service-list__folder.is-collapsed .service-list__folder-caret {
+  transform: rotate(-90deg);
+}
+/* Свёрнутая папка с открытым внутри сервисом: акцентная подложка
+   активности переезжает на заголовок папки. */
+.service-list__folder.is-active.is-collapsed {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.service-list__folder.is-active.is-collapsed .service-list__folder-icon,
+.service-list__folder.is-active.is-collapsed .service-list__folder-caret {
+  color: var(--accent-text);
+}
+.service-list__folder-icon {
+  flex-shrink: 0;
+  color: var(--text);
+}
+.service-list__group-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Счётчики состояния группы: зелёная точка — запущено, серая — остановлено. */
+.service-list__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+.service-list__count i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.service-list__count.count-run i {
+  background: var(--ok);
+}
+.service-list__count.count-stopped i {
+  background: var(--text-faint);
+}
+/* Сервисы-«файлы» внутри папки: карточка группы показывает иерархию —
+   отступа нет, строки идут от края карточки. */
+.service-list__folder-body {
+  display: flex;
+  flex-direction: column;
+}
+.service-list__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+/* Без строк ID строки ниже однострочных — вертикальный паддинг больше,
+   чтобы список не «схлопывался». */
+.service-list.no-ids .service-list__item {
+  padding-top: 15px;
+  padding-bottom: 15px;
+}
+.service-list__item:hover {
+  background: var(--bg-hover);
+}
+/* Выбранный сервис — сплошная акцентная плашка с инвертированным текстом. */
+.service-list__item.active {
+  background: var(--accent);
+}
+.service-list__item.active .service-list__name,
+.service-list__item.active .service-list__id {
+  color: var(--accent-text);
+}
+.service-list__item.active .service-list__dot {
+  background: rgba(255, 255, 255, 0.55);
+}
+.service-list__item.active .service-list__dot.run {
+  background: var(--ok);
+}
+.service-list__item.active .service-list__dot.err {
+  background: #ffd9cf;
+}
+.service-list__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  flex-shrink: 0;
+}
+.service-list__dot.run {
+  background: var(--ok);
+}
+.service-list__dot.err {
+  background: var(--danger);
+}
+/* Имя сервиса — главный ориентир при поиске глазами: основной яркий цвет
+   и полужирнее, в отличие от ID ниже, который остаётся приглушённым. */
+.service-list__name {
+  color: var(--text);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.service-list__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.service-list__id {
+  font-size: 11px;
+  color: var(--text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.service-list__badge {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--accent-text);
+  background: var(--danger);
+  border-radius: 999px;
+  padding: 1px 6px;
+}
+
+/* Session home (stub) */
+.sess-home {
+  padding: 28px;
+  overflow: auto;
+}
+.sess-home__title {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+.sess-home__card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 16px;
+  max-width: 420px;
+}
+.sess-home__row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text-dim);
+}
+.sess-home__row:last-child {
+  border-bottom: none;
+}
+.sess-home__row b {
+  color: var(--text);
+  font-weight: 600;
+}
+.sess-home__muted {
+  color: var(--text-dim);
+}
+.sess-home__hint {
+  color: var(--text-faint);
+  font-size: 13px;
+  margin-top: 18px;
+}

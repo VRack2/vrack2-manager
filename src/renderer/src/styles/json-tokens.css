@@ -1,0 +1,20 @@
+/* Единая палитра JSON-токенов для всех подсветок (journal, actions). */
+.jrn-tk-key {
+  color: var(--blue);
+}
+.jrn-tk-str {
+  color: var(--green);
+}
+.jrn-tk-num {
+  color: var(--yellow);
+}
+.jrn-tk-bool {
+  color: var(--code-bool);
+}
+.jrn-tk-null {
+  color: var(--text-faint);
+  font-style: italic;
+}
+.jrn-tk-punc {
+  color: var(--text-faint);
+}

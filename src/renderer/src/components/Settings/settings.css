@@ -1,0 +1,87 @@
+/* Settings modal content: tabs + option rows (shell lives in Modal/modal-base.css). */
+.settings__tabs {
+  display: flex;
+  gap: 4px;
+  padding: 12px 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.settings__tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-dim);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 12px;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.settings__tab:hover {
+  color: var(--text);
+}
+.settings__tab.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.settings__body {
+  padding: 18px;
+  overflow-y: auto;
+}
+.settings__section-title {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.settings__options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.settings__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  text-align: left;
+}
+.settings__option:hover {
+  background: var(--bg-hover);
+}
+.settings__option.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.settings__option-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.settings__option-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--text-faint);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: border-color 0.15s;
+}
+.settings__option.active .settings__option-check {
+  border-color: var(--accent);
+}
+.settings__option.active .settings__option-check::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}

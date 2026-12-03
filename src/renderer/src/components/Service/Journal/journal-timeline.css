@@ -1,0 +1,286 @@
+/* JournalTimeline — stacked-bar timeline сервиса с brush-зумом диапазона. */
+.tl-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: none;
+  padding: 16px;
+}
+
+/* ------------------------------ header ------------------------------- */
+.tl-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.tl-title-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.tl-hint {
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+.tl-period {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+.tl-meta-k {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* ------------------------------ legend ------------------------------- */
+.tl-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tl-legend-clear {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  margin-right: 4px;
+}
+.tl-legend-clear:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.tl-legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+}
+.tl-legend-chip:hover {
+  background: var(--bg-hover);
+}
+.tl-legend-chip.dim {
+  opacity: 0.4;
+}
+.tl-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+.tl-legend-label {
+  color: var(--text-dim);
+}
+.tl-legend-count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+/* ------------------------------- plot -------------------------------- */
+.tl-plot-scroll {
+  height: 130px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+.tl-plot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.tl-axis {
+  position: relative;
+  height: 34px;
+  border-bottom: 1px solid var(--border);
+}
+.tl-axis-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding-bottom: 8px;
+  box-sizing: border-box;
+}
+.tl-axis-line {
+  width: 1px;
+  height: 6px;
+  background: var(--border);
+}
+.tl-axis-label {
+  font-size: 12px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tl-bars {
+  position: relative;
+  height: calc(100% - 34px);
+  margin: 0;
+  cursor: crosshair;
+  user-select: none;
+}
+.tl-bars.brushing {
+  cursor: col-resize;
+}
+.tl-col {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.tl-col.hot {
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+/* Рамка brush'а: время читается по осям, поэтому границы — две акцентные линии. */
+.tl-brush {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-left: 1px solid var(--accent);
+  border-right: 1px solid var(--accent);
+  pointer-events: none;
+}
+.tl-bar {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 6px 6px 0 0;
+  overflow: visible;
+  min-height: 2px;
+}
+.tl-col.hot .tl-bar {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
+}
+.tl-seg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  transition: opacity 0.15s;
+}
+/* Верхний сегмент стека получает скруглённые углы. */
+.tl-seg:last-child {
+  border-radius: 5px 5px 0 0;
+}
+
+/* ------------------------------ tooltip ------------------------------ */
+.tl-tip {
+  position: fixed;
+  z-index: 30;
+  min-width: 168px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 10px 12px;
+  pointer-events: none;
+}
+.tl-tip-date {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.tl-tip-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.tl-tip-num {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.tl-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  font-size: 13px;
+}
+.tl-tip-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+.tl-tip-name {
+  flex: 1;
+  color: var(--text-dim);
+}
+.tl-tip-val {
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.tl-tip-devices {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 4px;
+}
+.tl-tip-devices-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+.tl-tip-device {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+.tl-tip-device-name {
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tl-tip-device-vals {
+  display: inline-flex;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.tl-tip-device-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--text);
+}

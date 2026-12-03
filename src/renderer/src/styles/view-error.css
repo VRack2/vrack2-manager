@@ -1,0 +1,15 @@
+/* Общий тост ошибки внизу вьюхи (ApiView, DevicesView, KeysView, ServiceApiPanel). */
+.view-error {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  color: var(--danger);
+  font-size: 13px;
+  background: var(--bg-elev);
+  border: 1px solid var(--danger);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  z-index: 5;
+}

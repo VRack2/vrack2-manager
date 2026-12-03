@@ -1,0 +1,28 @@
+/* DeviceEventsPanel — корневая панель вкладки «События & Данные». */
+
+.dev-events-panel {
+  min-width: 0;
+}
+
+.dev-events-panel__card {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-panel);
+}
+
+.dev-events-panel__title {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.dev-events-panel__error {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 13.5px;
+}

@@ -1,0 +1,12 @@
+/* ServiceMetricsPanel — секция метрик сервиса. */
+.svc-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* Notice block: shared .notice (styles/notice.css, imported in main.js). */
+.svc-metrics__chart {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

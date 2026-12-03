@@ -1,0 +1,39 @@
+/* SessionTopNav — панель секций сессии в топбаре (Teleport в слот App.vue).
+   fit-content + auto-отступы: drag-зона (промежутки по бокам и между
+   кнопками) принадлежит слоту/топбару, non-drag — только кнопки. */
+.session-top-nav {
+  width: fit-content;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.session-top-nav__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.session-top-nav__item:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.session-top-nav__item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.session-top-nav__item.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* Кнопки секций лежат внутри drag-области топбара (data-tauri-drag-region="deep"
+   на <header> в App.vue). Tauri сам не начинает перетаскивание, когда mousedown
+   приходит на <button>, поэтому исключать их здесь не нужно. */

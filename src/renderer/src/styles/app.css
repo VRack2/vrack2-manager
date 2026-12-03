@@ -1,0 +1,127 @@
+.app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  /* WKWebView начинает нативное выделение сам, JS preventDefault его не
+     отменяет — в drag-области текст должен быть невыделяемым. */
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* macOS: окно без рамки — topbar является частью самого окна, контент
+   сдвигается вправо под traffic lights. Окно таскается не по CSS
+   (-webkit-app-region в WKWebView не работает), а по data-tauri-drag-region="deep"
+   на <header> (App.vue); кнопки и ссылки Tauri исключает из drag-области сам. */
+html[data-frameless] .topbar {
+  padding-left: 78px;
+}
+.topbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.topbar__logo {
+  width: 30px;
+  height: 30px;
+  display: block;
+  border-radius: 50%;
+}
+.topbar__title {
+  font-weight: 700;
+  font-size: 15px;
+}
+.topbar__status-slot {
+  display: flex;
+  align-items: center;
+  margin-left: 10px;
+}
+.topbar__badge {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-active);
+  color: var(--text-dim);
+}
+.topbar__badge.is-ok {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.topbar__sections-slot {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.topbar__back {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.topbar__back:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.topbar__settings {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.topbar__settings:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.fallback {
+  padding: 40px;
+  color: var(--text-dim);
+}
+.fallback code {
+  background: var(--bg-active);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Базовый стиль SVG-иконок (компонент Icon.vue). */
+.icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}

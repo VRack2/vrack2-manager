@@ -1,0 +1,119 @@
+/* EventsViewer — общая лента событий с панелью управления. */
+
+.events-viewer {
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-panel);
+  overflow: hidden;
+}
+
+.events-viewer__bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.events-viewer__title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.events-viewer__controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.events-viewer__group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.events-viewer__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--bg-active);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+
+.events-viewer__btn:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
+.events-viewer__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.events-viewer__btn.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.events-viewer__count {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+}
+
+.events-viewer__count select {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+}
+
+/* Индикатор потока: «стоп» — статичный супер-тёмно-зелёный; приём (по умолчанию) —
+   тепло-зелёный «дышит» (мягкий медленный пульс прозрачности). */
+.events-viewer__stripe {
+  height: 5px;
+  background: #0b2416;
+  transition: background 0.6s;
+}
+
+.events-viewer__stripe.receiving {
+  background: #7cc25f;
+  animation: events-viewer-breathe 7s ease-in-out infinite;
+}
+
+@keyframes events-viewer-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.events-viewer__list {
+  margin: 0;
+  padding: 0;
+}
+
+.events-viewer__empty {
+  margin: 0;
+  padding: 16px;
+  color: var(--text-faint);
+  font-size: 13.5px;
+}
