@@ -1,0 +1,11 @@
+# Ворспейс Rust-бэкенда. src-tauri остаётся отдельной crate (его собирает tauri-cli
+# и свой таргет-каталог), поэтому он исключён: сборка приложения не меняется.
+[workspace]
+resolver = "2"
+members = [
+    "crates/vrack2-mcp",
+    "crates/vrack2-protocol",
+    "crates/vrack2-session",
+    "crates/vrack2-store",
+]
+exclude = ["src-tauri"]

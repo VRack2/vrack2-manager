@@ -1,0 +1,13 @@
+[package]
+name = "vrack2-session"
+version = "0.1.0"
+edition = "2021"
+description = "Сессионный слой VRack2 Manager: состояние подключения, сервисы и каналы устройств"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["rt", "macros", "sync", "time"] }
+vrack2-protocol = { path = "../vrack2-protocol" }
+vrack2-store = { path = "../vrack2-store" }

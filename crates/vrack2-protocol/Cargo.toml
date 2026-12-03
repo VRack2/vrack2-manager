@@ -1,0 +1,22 @@
+[package]
+name = "vrack2-protocol"
+version = "0.1.0"
+description = "VRack2 v2 wire protocol: P-256 ECDH + HKDF + AES-256-GCM frames, commands, broadcast channels"
+license = "Apache-2.0"
+edition = "2021"
+
+[dependencies]
+aes-gcm = "0.11"
+base64ct = { version = "1.8", features = ["alloc"] }
+elliptic-curve = { version = "0.14", features = ["sec1"] }
+futures-util = "0.3.34"
+hkdf = "0.13"
+p256 = { version = "0.14", features = ["ecdh"] }
+serde_json = "1"
+sha2 = "0.11"
+thiserror = "2"
+tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "macros", "net", "time", "sync", "io-util"] }
+tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["connect", "handshake"] }
+
+[dev-dependencies]
+hex = "0.4"

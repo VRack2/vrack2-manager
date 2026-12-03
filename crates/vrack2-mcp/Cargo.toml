@@ -1,0 +1,18 @@
+[package]
+name = "vrack2-mcp"
+version = "0.1.0"
+edition = "2021"
+description = "Встроенный MCP-сервер V2 Manager: инструменты, журнал, настройки и streamable-HTTP транспорт"
+
+[dependencies]
+axum = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["rt", "macros", "net", "sync", "time"] }
+vrack2-session = { path = "../vrack2-session" }
+vrack2-store = { path = "../vrack2-store" }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "net", "io-util"] }
+vrack2-protocol = { path = "../vrack2-protocol" }

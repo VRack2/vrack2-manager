@@ -11,3 +11,6 @@ yarn-error.log*
 src-tauri/target
 src-tauri/gen/schemas
 src-tauri/binaries
+
+# Rust workspace build artifacts
+target/

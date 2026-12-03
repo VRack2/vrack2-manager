@@ -1,0 +1,63 @@
+{
+  "note": "golden vectors from vrack2-remote V2Crypto: the Rust port must derive the same keys and decrypt every frame",
+  "keys": {
+    "aPrivatePem": "-----BEGIN PRIVATE KEY-----\nMHwCAQAwCgYIKoZIzj0DAQcEazBpAgEBBCCTzS4iIugUqzymXFEcG3GVMxOK6Gop\nDcFMOOTgbrRaK6FCAAQOaLnL1/9a1454wRyhptfTxrYggqyB0yFz8qo9MihVgf+l\nPqxl6LnbHHh9jDbI0KxyK08vVVcPlXbYkwT2EH0n\n-----END PRIVATE KEY-----\n",
+    "aPublicPem": "-----BEGIN PUBLIC KEY-----\nMFAwCgYIKoZIzj0DAQcDQgAEDmi5y9f/WteOeMEcoabX08a2IIKsgdMhc/KqPTIo\nVYH/pT6sZei52xx4fYw2yNCscitPL1VXD5V22JME9hB9Jw==\n-----END PUBLIC KEY-----\n",
+    "bPrivatePem": "-----BEGIN PRIVATE KEY-----\nMHwCAQAwCgYIKoZIzj0DAQcEazBpAgEBBCDtpK6ZM816umnFreVD585EOjh82e+i\nf4UN0Phhw5rGqqFCAAQZTfVL+gzb0OUkB/fHgGFxxEVxMpBeYqMZHAzZGBCfK2vb\n6rPsYNyST1zpNqtgzoVXom/SMJ65ZVpriMZ3Le59\n-----END PRIVATE KEY-----\n",
+    "bPublicPem": "-----BEGIN PUBLIC KEY-----\nMFAwCgYIKoZIzj0DAQcDQgAEGU31S/oM29DlJAf3x4BhccRFcTKQXmKjGRwM2RgQ\nnytr2+qz7GDckk9c6TarYM6FV6Jv0jCeuWVaa4jGdy3ufQ==\n-----END PUBLIC KEY-----\n",
+    "ecdhKeyAHex": "d7ec720e118a3960b6cedd4e4881042b03dd02526889142baaefd545cfaf1149",
+    "ecdhKeyBHex": "d7ec720e118a3960b6cedd4e4881042b03dd02526889142baaefd545cfaf1149",
+    "legacyKeyHex": "ea27500c6900d51d7955ef04ec3074ddd56cabbf763febc54c1adaf4fe966b97",
+    "legacySecret": "legacy-shared-secret"
+  },
+  "frames": [
+    {
+      "key": "ecdh",
+      "dir": "req",
+      "seq": 1,
+      "clientId": 4271,
+      "session": "sess-7f3a9c",
+      "payload": "{\"command\":\"apiPrivateAuth\",\"frame\":\"x\"}",
+      "frame": "y22-HPMPEyvJ6h1C1Hm7hzrh9ihWF-bK4NgD2rBZygv77_RVjD2NsHZb_AWvNJxLo0npPUNfc6ordUAChwWN667nn2c",
+      "roundtrip": "{\"command\":\"apiPrivateAuth\",\"frame\":\"x\"}",
+      "wrongSeqFails": true,
+      "wrongCidFails": true
+    },
+    {
+      "key": "ecdh",
+      "dir": "res",
+      "seq": 1,
+      "clientId": 4271,
+      "session": "sess-7f3a9c",
+      "payload": "{\"result\":\"ok\",\"resultData\":{\"level\":3}}",
+      "frame": "d_uDSl0H-8Ot6Vj96VTThil5ajl6gxSVNwhAbPJSKQ7LOL5X0UMbIh5-pK-lqTXuoGebSLOL5LtZEGxwq6JiHdsGMN4",
+      "roundtrip": "{\"result\":\"ok\",\"resultData\":{\"level\":3}}",
+      "wrongSeqFails": true,
+      "wrongCidFails": true
+    },
+    {
+      "key": "ecdh",
+      "dir": "req",
+      "seq": 2,
+      "clientId": 4271,
+      "session": "sess-7f3a9c",
+      "payload": "{\"command\":\"systemInfo\",\"_pkgIndex\":1000,\"data\":{}}",
+      "frame": "XFTUiZDQ6jwCPofou02Dtk_j8c2G4XX6lyRd8DznRG8Nkd5ZI9S_nR-pyKZjeU_IOkRzvZ57tAkXvIl44I1FQuP2csz3JxH0KeIcwociZQ",
+      "roundtrip": "{\"command\":\"systemInfo\",\"_pkgIndex\":1000,\"data\":{}}",
+      "wrongSeqFails": true,
+      "wrongCidFails": true
+    },
+    {
+      "key": "legacy",
+      "dir": "res",
+      "seq": 2,
+      "clientId": 1,
+      "session": "plain-session",
+      "payload": "{\"command\":\"broadcast\",\"target\":\"serviceList\",\"data\":[1,2,3]}",
+      "frame": "QtSqpbHGAJAt5Oq5lyugUE9eILDl-5xpTN_YLMdc3D8DBWf_RQMrdAYwwigINEEQZyrvn8A6q0Xcuo38aygTsQKUs78MgT9UCJHpT-oJuB6I1uqJuXryUx0",
+      "roundtrip": "{\"command\":\"broadcast\",\"target\":\"serviceList\",\"data\":[1,2,3]}",
+      "wrongSeqFails": true,
+      "wrongCidFails": true
+    }
+  ]
+}
