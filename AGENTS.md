@@ -5,24 +5,25 @@ These are hard constraints. When a rule conflicts with a shortcut, follow the ru
 When you edit a file that violates a rule, bring it into compliance as part of the same change.
 
 ## Stack & layout
-- Vue 3 SFC (`<script setup>`) built by plain `vite`, hosted by **Tauri 2** (Rust shell + system webview), backend in a **Node sidecar**.
-- `src-tauri/` — Rust shell: spawns the sidecar, waits for its handshake, creates the window with the bridge endpoint injected, native file dialogs, kills the sidecar on exit.
-- `src/sidecar/` — the backend process (Node, no Electron): WS bridge, route classes, connection store, SessionManager, VRack2 bridge, MCP server.
-- `src/renderer/src/` — UI: Vue widgets, styles, entry (`main.js`); `src/renderer/src/bridge/` — the `window.v2` shim over the bridge.
-- Secrets/keys and all VRack2/WebSocket I/O live in `src/sidecar/`. The renderer only talks to it through `window.v2` (one WebSocket, `127.0.0.1`, token-guarded).
-- Contract between the two: `ipcMain.handle` names are kept verbatim as bridge route names (`session:open`, `connections:add`, …) with the same positional arguments, and every reply is the same `Result` envelope. Never invent a second naming scheme.
+- Vue 3 SFC (`<script setup>`) built by plain `vite`, hosted by **Tauri 2** (Rust shell + system webview), backend is **pure Rust** in workspace crates.
+- `crates/vrack2-protocol|store|session|mcp` — the backend: crypto + WS protocol + VRack2 client, connections store + app paths, session state machine + events, built-in MCP server. One crate, one domain; each file one entity.
+- `src-tauri/` — Rust shell: manages `Backend` (store + SessionManager + McpServer) via `app.manage`, exposes Tauri commands per domain (`commands_app.rs`, `commands_connections.rs`, `commands_session.rs`, `commands_mcp.rs`), native file dialogs, `TauriEventSink` → `app.emit`.
+- `src/sidecar/` — the old Node backend, now **dev-only** (browser mode): WS bridge, route classes, stores, MCP. Not bundled and not spawned by the app anymore; `npm run dev:sidecar` still runs it for `npm run dev`.
+- `src/renderer/src/` — UI: Vue widgets, styles, entry (`main.js`); `src/renderer/src/bridge/` — the `window.v2` shim. In the shell it rides Tauri `invoke` + `event.listen` (`InvokeTransport`); in browser mode it falls back to the sidecar WebSocket (`BridgeClient`).
+- Secrets/keys and all VRack2/WebSocket I/O live in the Rust crates. The renderer only talks to the backend through `window.v2`.
+- Contract: `ipcMain.handle` names are kept verbatim as route/command names (`session:open`, `connections:add`, …) with the same positional arguments, and every reply is the same `Result` envelope. Tauri command names are the same with `:`/`-` → `_`. Never invent a second naming scheme.
 
 ## Running the app (dev)
-- `npm run app:dev` — Tauri dev: starts vite (`:1420`) via `beforeDevCommand`, then the shell spawns the sidecar from `src/sidecar/index.js` (dev) and injects `window.__V2_BRIDGE__` (url + one-time token) before the page loads. Rust does not need env tweaks.
+- `npm run app:dev` — Tauri dev: starts vite (`:1420`) via `beforeDevCommand`, then the shell builds `Backend`, autostarts the MCP server if `mcp.json` says so, and creates the window. No sidecar, no env tweaks.
 - Browser dev without the shell: `npm run dev:sidecar` (fixed `:4410`, token `dev`) + `npm run dev`, then open `http://127.0.0.1:1420/?bridge=ws://127.0.0.1:4410/bridge&bridgeToken=dev`.
-- `npm test` (vitest), `npm run build` (renderer → `dist/renderer`), `npm run build:sidecar` (backend → one `dist/sidecar/index.js` for app resources).
-- Sidecar stdout is a machine channel: exactly one `V2-BRIDGE {json}` handshake line. All its logs go to stderr.
+- `npm test` (vitest: renderer + sidecar unit tests), `cargo test` (workspace crates), `cargo clippy --workspace --all-targets`, `npm run build` (renderer → `dist/renderer`).
+- Rust live tests need a running platform master on `:4044` and env vars `VRACK2_URL`, `VRACK2_KEY`, `VRACK2_LEGACY_KEY`, `VRACK2_LEGACY_PRIVATE`; run with `cargo test --include-ignored`.
 
 ## Bridge rules
-- `window.v2` is the renderer's only backend surface, installed synchronously by `bridge/install-bridge.js` (first import in `main.js`). No component may open a WebSocket, `fetch` the sidecar or call `window.__TAURI__` directly — add a route and a method on `V2Bridge` instead.
-- Backend methods live in a route class per domain (`routes/session-routes.js`, `routes/connections-routes.js`, `routes/mcp-routes.js`, `routes/app-routes.js`); each registers its names on `BridgeRoutes`. `src/sidecar/index.js` only assembles objects.
+- `window.v2` is the renderer's only backend surface, installed synchronously by `bridge/install-bridge.js` (first import in `main.js`). No component may open a WebSocket, `fetch` or call `window.__TAURI__` directly — add a Tauri command and a method on `V2Bridge` instead.
+- Shell commands live in a `commands_<domain>.rs` per domain and return `Result<Value, String>` where the `Err` is technical only — the business answer is always the `Result` envelope `{ ok, data | error, code? }`. The browser-mode sidecar keeps route classes per domain in `src/sidecar/routes/`.
 - Requests never reject in the renderer: timeouts and dropped sockets resolve to `{ ok: false, error }`, exactly like a backend failure, so widgets keep their existing toast/error handling.
-- Push channels stay `session:event` and `mcp:event`; anything that pushes uses `EventBus` (never a webview/Tauri event) so the backend stays transport-agnostic and testable.
+- Push channels stay `session:event` and `mcp:event`; the Rust side pushes through the `EventSink` trait (`TauriEventSink` in the shell), the sidecar uses `EventBus` — never call `app.emit` from a crate so the backend stays transport-agnostic and testable.
 
 ## Rule 1 — One file, one entity
 A file contains exactly one primary entity: one class, one widget (component), or one cohesive module.
@@ -71,4 +72,4 @@ styles/
 - [ ] Functions with shared state are in a class, not loose functions.
 - [ ] No "kitchen-sink" file: large templates are split into widgets, large CSS is in separate files.
 - [ ] New CSS lives in a `.css` file (imported), not in an SFC `<style>` block.
-- [ ] A new backend call = a route in the matching route class + a method on `V2Bridge` with the same name/args; a new push = `EventBus` on an existing channel.
+- [ ] A new backend call = a Tauri command in the matching `commands_<domain>.rs` + a method on `V2Bridge` with the same name/args (+ the route class in `src/sidecar/routes/` if browser mode must keep it); a new push = `EventSink`/`EventBus` on an existing channel.

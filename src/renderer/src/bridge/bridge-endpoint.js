@@ -9,8 +9,10 @@ const DEV_ENDPOINT = { url: 'ws://127.0.0.1:4410/bridge', token: 'dev' }
 
 function fromGlobal() {
   const injected = typeof window !== 'undefined' ? window.__V2_BRIDGE__ : null
-  if (!injected || !injected.url) return null
-  return { url: String(injected.url), token: String(injected.token || ''), platform: injected.platform || '', version: injected.version || '' }
+  // url может быть пустым: в оболочке Tauri моста-сокета больше нет, но
+  // platform/version из injection-скрипта всё равно нужны renderer'у.
+  if (!injected || typeof injected !== 'object') return null
+  return { url: String(injected.url || ''), token: String(injected.token || ''), platform: injected.platform || '', version: injected.version || '' }
 }
 
 function fromQuery(search) {
