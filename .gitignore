@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-ssr
+*.local
+.DS_Store
+npm-debug.log*
+yarn-error.log*
+.vite
+
+# Tauri
+src-tauri/target
+src-tauri/gen/schemas
