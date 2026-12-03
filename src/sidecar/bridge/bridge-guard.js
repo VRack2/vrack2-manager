@@ -1,9 +1,11 @@
 // Допуск клиентов WS-моста. Мост слушает 127.0.0.1 и принимает только webview
-// этого приложения: Origin — tauri://localhost / localhost / 127.0.0.1, токен —
-// одноразовый, его выдаёт оболочка при запуске sidecar'а (V2_BRIDGE_TOKEN).
-// Без токена к random-порту мог бы подключиться любой локальный процесс.
+// этого приложения: Origin — tauri://localhost (macOS/Linux), http://tauri.localhost
+// (Windows, WebView2 отдаёт именно такой origin), localhost / 127.0.0.1 / [::1]
+// (браузер-дев). Токен — одноразовый, его выдаёт оболочка при запуске sidecar'а
+// (V2_BRIDGE_TOKEN). Без токена к random-порту мог бы подключиться любой
+// локальный процесс.
 const ALLOWED_ORIGIN_RE =
-  /^(tauri:\/\/localhost|https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?)$/
+  /^(tauri:\/\/localhost|https?:\/\/(localhost|127\.0\.0\.1|tauri\.localhost|\[::1\])(:\d+)?)$/
 
 export class BridgeGuard {
   constructor(token) {

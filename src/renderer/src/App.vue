@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from './composables/useI18n.js'
 import SettingsModal from './components/Settings/SettingsModal.vue'
 import Icon from './components/Icon.vue'
+import { BridgeEndpoint } from './bridge/bridge-endpoint.js'
 import { bridgeStatus } from './bridge/bridge-status.js'
 import logo from './assets/vrack2.svg'
 import './styles/app.css'
@@ -27,6 +28,16 @@ const showSettings = ref(false)
 // начинается с 'session' (service-info, service-device-…) — смотрим на всю
 // цепочку matched, иначе кнопка возврата к подключениям исчезает внутри сервиса.
 const isSessionRoute = computed(() => route.matched.some((r) => r.name?.startsWith('session')))
+
+// Заглушка «моста» говорит, ЧЕГО именно не хватает: адрес не был вложен
+// оболочкой (sidecar не поднялся), адрес есть, но сокет не открылся (его
+// отклонили или sidecar умер), или оболочки нет вовсе (браузер без ?bridge).
+const endpoint = BridgeEndpoint.resolve()
+const fallbackText = computed(() => {
+  if (endpoint.injected && !endpoint.available) return t('app.fallbackDown')
+  if (endpoint.available) return t('app.fallbackRejected', { url: endpoint.url })
+  return t('app.fallback')
+})
 </script>
 
 <template>
@@ -59,7 +70,7 @@ const isSessionRoute = computed(() => route.matched.some((r) => r.name?.startsWi
     </header>
     <main class="content">
       <router-view v-if="bridgeUp" />
-      <div v-else class="fallback">{{ t('app.fallback') }}</div>
+      <div v-else class="fallback">{{ fallbackText }}</div>
     </main>
 
     <SettingsModal v-if="showSettings" @close="showSettings = false" />

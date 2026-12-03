@@ -6,6 +6,10 @@ export const messages = {
   ru: {
     'app.fallback':
       'Мост к sidecar не поднят: приложение запущено без Tauri-оболочки, либо Node-sidecar не отвечает. Запустите npm run app:dev, а для отладки в браузере — npm run dev и npm run dev:sidecar.',
+    'app.fallbackDown':
+      'Sidecar не поднялся: оболочка не дождалась от него handshake, адрес моста не передан. Процесс vrack2-sidecar не запустился или завершился сразу — частая причина на Windows: блокировка бинарника антивирусом или SmartScreen.',
+    'app.fallbackRejected':
+      'Адрес моста получен ({url}), но соединение не установлено: sidecar не отвечает или отклонил подключение. Проверьте антивирус и брандмауэр.',
     'app.settings': 'Настройки',
 
     'nav.back': 'К подключениям',
@@ -381,6 +385,10 @@ export const messages = {
   en: {
     'app.fallback':
       'The bridge to the sidecar is down: the app is running without the Tauri shell, or the Node sidecar is not responding. Run npm run app:dev, or npm run dev plus npm run dev:sidecar to debug in a browser.',
+    'app.fallbackDown':
+      'The sidecar never came up: the shell never got its handshake, so the bridge address was not passed. vrack2-sidecar either failed to start or exited immediately — on Windows the usual cause is an antivirus or SmartScreen block.',
+    'app.fallbackRejected':
+      'The bridge address was received ({url}) but the connection did not establish: the sidecar is not answering or rejected it. Check antivirus and firewall.',
     'app.settings': 'Settings',
 
     'nav.back': 'To connections',
