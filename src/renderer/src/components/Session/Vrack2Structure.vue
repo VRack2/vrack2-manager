@@ -50,11 +50,15 @@ defineExpose({ open })
 </script>
 
 <template>
-  <ServiceStructureModal
-    v-if="show && Object.keys(structure).length"
-    :structure="structure"
-    :save-layout="saveLayout"
-    :reload-layout="reloadLayout"
-    @close="show = false"
-  />
+  <!-- Модалка открывается из топбара (drag-region="deep"), поэтому уезжает в body:
+       иначе Tauri считает canvas схемы частью drag-области и pan тащит окно. -->
+  <Teleport to="body">
+    <ServiceStructureModal
+      v-if="show && Object.keys(structure).length"
+      :structure="structure"
+      :save-layout="saveLayout"
+      :reload-layout="reloadLayout"
+      @close="show = false"
+    />
+  </Teleport>
 </template>
