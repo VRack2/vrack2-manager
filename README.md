@@ -44,12 +44,11 @@ renderer'а не менялись. Диалог выбора файла для �
 
 | команда | что делает |
 | --- | --- |
-| `npm run app:dev` | Tauri dev: поднимает vite (`:1420`) и запускает приложение; Rust сам стартует sidecar из `src/sidecar/index.js` |
+| `npm run app:dev` | Tauri dev: поднимает vite (`:1420`) и запускает приложение; бэкенд (store/session/MCP) живёт в самом Rust-процессе |
 | `npm run dev` + `npm run dev:sidecar` | то же в обычном браузере: <http://127.0.0.1:1420/?bridge=ws://127.0.0.1:4410/bridge&bridgeToken=dev> |
 | `npm test` | vitest: renderer (happy-dom) + sidecar (node, включая реальный WS-round-trip моста) |
 | `npm run build` | renderer → `dist/renderer` |
-| `npm run build:sidecar` | backend → один файл `dist/sidecar/index.js` (для ресурсов приложения) |
-| `npm run app:build` | `tauri build`: `.app` с встроенным renderer и sidecar в ресурсах |
+| `npm run app:build` | `tauri build`: `.app` с встроенным renderer |
 | `npm run icons` | перегенерировать `src-tauri/icons` из `build/icon.png` |
 
 ## Каталоги данных

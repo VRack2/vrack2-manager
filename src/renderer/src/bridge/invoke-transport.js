@@ -6,35 +6,9 @@
 //
 // Неизвестные методы (например, в browser-режиме со сайдкером) уходят на
 // WS-клиент — транспорт выбирается по методу, а не по TRANSPORT-флагу.
-const RUST_METHODS = [
-  'app:info',
-  'connections:list',
-  'connections:add',
-  'connections:update',
-  'connections:remove',
-  'connections:test',
-  'connections:export-to',
-  'connections:import-from',
-  'connections:export-data',
-  'connections:import-data',
-  'session:open',
-  'session:sync',
-  'session:close',
-  'session:command',
-  'session:channel-subscribe',
-  'session:channel-unsubscribe',
-  'session:device-channels',
-  'session:channels',
-  'mcp:status',
-  'mcp:settings',
-  'mcp:start',
-  'mcp:stop',
-  'mcp:save-settings',
-  'mcp:log',
-  'mcp:log-clear'
-]
-
 // Позиционные аргументы моста → именованные аргументы команды Tauri.
+// Единственный список методов Rust-транспорта: ключи совпадают с реестром
+// `generate_handler!` в src-tauri/src/app.rs (drift ловит тест).
 const ARGS = {
   'app:info': [],
   'connections:list': [],
@@ -63,6 +37,14 @@ const ARGS = {
   'mcp:log-clear': []
 }
 
+export const RUST_METHODS = Object.keys(ARGS)
+
+// Как в BridgeClient: запрос не висит вечно — invoke не реджектится, а
+// resolves в конверт ошибки (Rust-сторона ограничена CONNECT/ответом 30 с,
+// эта гонка — последний рубеж для зависших IPC).
+const REQUEST_TIMEOUT = 30000
+const TIMED_OUT = Symbol('timed-out')
+
 // События, которые отдаёт Rust; в browser-режиме (нет invoke) и для
 // неизвестных каналов подписка уходит WS-клиенту.
 const RUST_EVENTS = ['session:event', 'mcp:event']
@@ -89,18 +71,29 @@ export class InvokeTransport {
       if (this.fallback) return this.fallback.request(method, params)
       return { ok: false, error: `Метод моста не известен: ${method}` }
     }
-    const names = ARGS[method] || []
+    const names = ARGS[method]
     const args = {}
     names.forEach((name, index) => {
       args[name] = params[index]
     })
+    let timer = null
     try {
-      const reply = await this.invoke(method.replace(/[:\-]/g, '_'), args)
+      const reply = await Promise.race([
+        this.invoke(method.replace(/[:\-]/g, '_'), args),
+        new Promise((resolve) => {
+          timer = setTimeout(() => resolve(TIMED_OUT), REQUEST_TIMEOUT)
+        })
+      ])
+      if (reply === TIMED_OUT) {
+        return { ok: false, error: `Мост не отвечает: ${method} (${REQUEST_TIMEOUT}ms)` }
+      }
       return reply === undefined || reply === null
         ? { ok: false, error: 'rust вернул пустой ответ' }
         : reply
     } catch (error) {
       return { ok: false, error: String((error && error.message) || error) }
+    } finally {
+      clearTimeout(timer)
     }
   }
 

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest'
-import { InvokeTransport } from './invoke-transport.js'
+import { InvokeTransport, RUST_METHODS } from './invoke-transport.js'
 
 function fakeTauri() {
   const invoke = vi.fn(async (command, args) => ({ ok: true, data: { command, args } }))
@@ -171,5 +171,42 @@ describe('InvokeTransport', () => {
     const stop = await pending
     await flush()
     expect(stop).toHaveBeenCalled()
+  })
+})
+
+describe('InvokeTransport timeouts and registry drift', () => {
+  it('зависший invoke завершается конвертом «не отвечает», как у BridgeClient', async () => {
+    vi.useFakeTimers()
+    try {
+      const transport = new InvokeTransport({
+        core: { invoke: () => new Promise(() => {}) },
+        event: { listen: async () => () => {} }
+      })
+      const pending = transport.request('session:open', ['id'])
+      await vi.advanceTimersByTimeAsync(29999)
+      expect(await Promise.race([pending, Promise.resolve('still')])).toBe('still')
+      await vi.advanceTimersByTimeAsync(1)
+      expect(await pending).toEqual({
+        ok: false,
+        error: 'Мост не отвечает: session:open (30000ms)'
+      })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('таблица методов совпадает с реестром generate_handler! в оболочке', async () => {
+    const { readFileSync } = await import('node:fs')
+    const appSource = readFileSync(
+      new URL('../../../../src-tauri/src/app.rs', import.meta.url),
+      'utf8'
+    )
+    const registered = [...appSource.matchAll(/commands_\w+::(\w+)/g)].map((match) => match[1])
+    const bridgeNames = registered.map((fn) => {
+      const [domain, ...rest] = fn.split('_')
+      return `${domain}:${rest.join('-')}`
+    })
+    expect([...RUST_METHODS].sort()).toEqual(bridgeNames.sort())
+    expect(registered).toHaveLength(new Set(registered).size)
   })
 })
