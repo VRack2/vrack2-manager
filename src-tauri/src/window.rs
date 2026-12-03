@@ -50,14 +50,19 @@ pub fn create(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     builder.build()
 }
 
-// macOS: клик по иконке в доке, когда все окна закрыты, — окно заново.
-#[cfg(target_os = "macos")]
-pub fn reopen(app: &AppHandle) {
+/// Показывает существующее окно или создаёт новое: dock-reopen (macOS)
+/// и «Show Window» из tray-меню.
+pub fn show_or_create(app: &AppHandle) {
     use tauri::Manager;
-    if app.get_webview_window(LABEL).is_some() {
-        return;
-    }
-    if let Err(e) = create(app) {
-        eprintln!("[tauri] reopen failed: {e}");
+    match app.get_webview_window(LABEL) {
+        Some(window) => {
+            let _ = window.show();
+            let _ = window.set_focus();
+        }
+        None => {
+            if let Err(e) = create(app) {
+                eprintln!("[tauri] reopen failed: {e}");
+            }
+        }
     }
 }

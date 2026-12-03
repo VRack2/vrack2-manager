@@ -1,7 +1,9 @@
 // Сборка приложения: Rust-бэкенд (хранилище, сессии, MCP) поднимается до
 // окна — renderer с invoke стартует уже с живым бэкендом. Node-sidecar
 // остался только dev-инструментом для browser-режима (`npm run dev:sidecar`).
-use tauri::{Manager, RunEvent};
+use tauri::Manager;
+#[cfg(target_os = "macos")]
+use tauri::RunEvent;
 
 use crate::backend::Backend;
 use crate::commands_app;
@@ -51,6 +53,8 @@ pub fn run() {
             tauri::async_runtime::spawn(async move {
                 mcp.autostart().await;
             });
+            // Tray нужен, пока закрытое окно не завершает процесс (macOS).
+            crate::tray::build(app)?;
             window::create(&handle)?;
             Ok(())
         })
@@ -61,16 +65,13 @@ pub fn run() {
         let _ = handle;
         match event {
             #[cfg(target_os = "macos")]
-            RunEvent::Reopen { .. } => window::reopen(handle),
+            RunEvent::Reopen { .. } => window::show_or_create(handle),
             // macOS-политика Electron-версии: закрытие последнего окна —
             // не выход, приложение остаётся в доке до Cmd+Q (`code: None`
             // — закрыли окна; `Some` — явный exit/quit).
             #[cfg(target_os = "macos")]
-            RunEvent::ExitRequested { code, api, .. } => {
-                eprintln!("[run] ExitRequested code={code:?}");
-                if code.is_none() {
-                    api.prevent_exit();
-                }
+            RunEvent::ExitRequested { code: None, api, .. } => {
+                api.prevent_exit();
             }
             _ => {}
         }
