@@ -1,21 +1,22 @@
-// Окно приложения: размеры/фон как в Electron-версии, плюс вкладываемый
-// endpoint моста. Окно создаётся вручную (в конфиге windows: []) — так
-// initialization script успевает получить порт и токен из handshake.
+// Окно приложения: размеры/фон как в Electron-версии. Окно создаётся вручную
+// (в конфиге windows: []) — initialization script обязан вложить platform
+// до монтирования Vue-приложения.
 #[cfg(target_os = "macos")]
 use tauri::utils::TitleBarStyle;
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{AppHandle, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
-use crate::sidecar::{node_platform, BridgeInfo, Endpoint};
+use crate::backend::platform_name;
 
 pub const LABEL: &str = "main";
 
 // window.__V2_BRIDGE__ читается renderer'ом синхронно, на старте main.js:
-// мост обязан существовать до монтирования Vue-приложения.
-fn bridge_globals(info: &BridgeInfo, version: &str) -> String {
+// по нему определяют frameless-окно и версию. WS-адреса больше нет: мост
+// обслуживает Rust-бэкенд через invoke, поэтому url пустой.
+fn bridge_globals(version: &str) -> String {
     let payload = serde_json::json!({
-        "url": info.ws_url(),
-        "token": info.token,
-        "platform": node_platform(),
+        "url": "",
+        "token": "",
+        "platform": platform_name(),
         "version": version,
     });
     format!("window.__V2_BRIDGE__=Object.freeze({payload});")
@@ -25,10 +26,10 @@ fn bridge_globals(info: &BridgeInfo, version: &str) -> String {
 // грузятся стили (в Electron это делал backgroundColor окна).
 const REVEAL: &str = r#"(function(){var d=document;function on(){d.documentElement.style.cssText+=";background:#0f1115;opacity:0;transition:opacity .18s ease-out";requestAnimationFrame(function(){requestAnimationFrame(function(){d.documentElement.style.opacity="1"})})}if(d.readyState==="loading"){d.addEventListener("DOMContentLoaded",on,{once:true})}else{on()}})();"#;
 
-pub fn create(app: &AppHandle, info: &BridgeInfo) -> tauri::Result<WebviewWindow> {
+pub fn create(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     let script = format!(
         "{}{}",
-        bridge_globals(info, &app.package_info().version.to_string()),
+        bridge_globals(&app.package_info().version.to_string()),
         REVEAL
     );
 
@@ -52,13 +53,11 @@ pub fn create(app: &AppHandle, info: &BridgeInfo) -> tauri::Result<WebviewWindow
 // macOS: клик по иконке в доке, когда все окна закрыты, — окно заново.
 #[cfg(target_os = "macos")]
 pub fn reopen(app: &AppHandle) {
+    use tauri::Manager;
     if app.get_webview_window(LABEL).is_some() {
         return;
     }
-    if let Some(endpoint) = app.try_state::<Endpoint>() {
-        let info = endpoint.0.clone();
-        if let Err(e) = create(app, &info) {
-            eprintln!("[tauri] reopen failed: {e}");
-        }
+    if let Err(e) = create(app) {
+        eprintln!("[tauri] reopen failed: {e}");
     }
 }
