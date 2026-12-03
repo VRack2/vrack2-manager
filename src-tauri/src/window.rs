@@ -1,6 +1,7 @@
 // Окно приложения: размеры/фон как в Electron-версии, плюс вкладываемый
 // endpoint моста. Окно создаётся вручную (в конфиге windows: []) — так
 // initialization script успевает получить порт и токен из handshake.
+#[cfg(target_os = "macos")]
 use tauri::utils::TitleBarStyle;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
@@ -31,7 +32,7 @@ pub fn create(app: &AppHandle, info: &BridgeInfo) -> tauri::Result<WebviewWindow
         REVEAL
     );
 
-    let mut builder = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::default())
+    let builder = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::default())
         .title("VRack2 Manager")
         .inner_size(1280.0, 820.0)
         .min_inner_size(900.0, 600.0)
@@ -43,14 +44,13 @@ pub fn create(app: &AppHandle, info: &BridgeInfo) -> tauri::Result<WebviewWindow
     // macOS: нативный title bar скрыт — traffic lights ложатся в topbar
     // (renderer помечает <html data-frameless> и сдвигает контент).
     #[cfg(target_os = "macos")]
-    {
-        builder = builder.title_bar_style(TitleBarStyle::Overlay).hidden_title(true);
-    }
+    let builder = builder.title_bar_style(TitleBarStyle::Overlay).hidden_title(true);
 
     builder.build()
 }
 
 // macOS: клик по иконке в доке, когда все окна закрыты, — окно заново.
+#[cfg(target_os = "macos")]
 pub fn reopen(app: &AppHandle) {
     if app.get_webview_window(LABEL).is_some() {
         return;

@@ -10,3 +10,4 @@ yarn-error.log*
 # Tauri
 src-tauri/target
 src-tauri/gen/schemas
+src-tauri/binaries

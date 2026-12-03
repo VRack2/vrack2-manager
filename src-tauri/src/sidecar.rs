@@ -60,7 +60,15 @@ impl Sidecar {
             .env_remove("ELECTRON_RUN_AS_NODE")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::piped());
+             .stderr(Stdio::piped());
+        // Windows: без этого флага дочерний процесс GUI-приложения получает
+        // собственное консольное окно — рядом с окном приложения висит чёрный
+        // прямоугольник с путём к vrack2-sidecar.exe.
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+        }
         if let Some(dir) = app.path().app_data_dir().ok() {
             cmd.env("V2_DATA_DIR", dir);
         }
@@ -231,7 +239,13 @@ fn launch_from_env() -> Option<Launch> {
 // затем JS-бандл из ресурсов + системный node.
 fn launch_from_resources(app: &AppHandle) -> Option<Launch> {
     let dir = app.path().resource_dir().ok()?;
-    let bin = dir.join("binaries").join("vrack2-sidecar");
+    // bun дописывает windows-целям .exe — искать надо ровно под этим именем.
+    let name = if cfg!(windows) {
+        "vrack2-sidecar.exe"
+    } else {
+        "vrack2-sidecar"
+    };
+    let bin = dir.join("binaries").join(name);
     if bin.exists() {
         return Some(Launch {
             program: bin.to_string_lossy().to_string(),

@@ -6,7 +6,7 @@
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://127.0.0.1:1420",
-    "beforeBuildCommand": "npm run build && npm run build:sidecar",
+    "beforeBuildCommand": "npm run build && npm run build:sidecar && npm run build:sidecar:bin",
     "frontendDist": "../dist/renderer"
   },
   "app": {
@@ -19,7 +19,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["app"],
+    "targets": "all",
     "category": "DeveloperTool",
     "icon": [
       "icons/32x32.png",
@@ -29,7 +29,8 @@
       "icons/icon.ico"
     ],
     "resources": {
-      "../dist/sidecar": "sidecar"
+      "../dist/sidecar": "sidecar",
+      "../src-tauri/binaries": "binaries"
     }
   }
 }

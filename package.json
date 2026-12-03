@@ -11,6 +11,7 @@
     "dev:browser": "npm run dev",
     "build": "vite build",
     "build:sidecar": "node scripts/build-sidecar.mjs",
+    "build:sidecar:bin": "node scripts/build-sidecar-bin.mjs",
     "test": "vitest run",
     "tauri": "tauri",
     "app:dev": "tauri dev",
