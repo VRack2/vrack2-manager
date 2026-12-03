@@ -58,11 +58,6 @@ impl ConnectionsStore {
             .find(|item| item.get("id").and_then(Value::as_str) == Some(id))
     }
 
-    /// Нормализованная запись (как её увидит UI) по объекту из формы.
-    pub fn record(value: &Value) -> Option<Connection> {
-        Connection::from_value(value)
-    }
-
     /// Добавляет подключение; id всегда выдаётся новый, как в эталоне.
     pub fn add(&self, input: &Value) -> Result<Value, StoreError> {
         let mut fields = object(input);

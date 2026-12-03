@@ -149,17 +149,18 @@ impl McpTools {
     /// `{ count, captions, rows }` из сырой карты команд; `visible` — резать
     /// скрытые (для commandsList) или нет (для каталога сервиса).
     fn table(data: &Value, visible: bool) -> Value {
-        let mut names = coerce::keys(Some(data))
+        let mut names: Vec<&String> = data
+            .as_object()
             .into_iter()
-            .map(|(name, _)| name)
+            .flat_map(|map| map.keys())
             .filter(|name| !visible || !is_hidden(name))
-            .collect::<Vec<String>>();
+            .collect();
         names.sort();
         let rows: Vec<Value> = names
             .into_iter()
             .map(|name| {
-                let raw = data.get(&name).cloned().unwrap_or(Value::Null);
-                let description = Self::describe(&raw);
+                let raw = data.get(name).unwrap_or(&Value::Null);
+                let description = Self::describe(raw);
                 json!([name, description, raw.get("level").cloned().unwrap_or(Value::Null)])
             })
             .collect();

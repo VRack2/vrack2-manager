@@ -53,6 +53,25 @@ impl McpSettings {
             },
         }
     }
+
+    /// Адрес bind: пустой host, как в Node, — все интерфейсы.
+    pub fn bind_host(&self) -> &str {
+        if self.host.trim().is_empty() {
+            "0.0.0.0"
+        } else {
+            &self.host
+        }
+    }
+
+    /// Host для endpoint-ссылки: пустой host показываем как loopback —
+    /// курьёз эталона (статус «0.0.0.0», endpoint «127.0.0.1»).
+    pub fn endpoint_host(&self) -> &str {
+        if self.host.is_empty() {
+            "127.0.0.1"
+        } else {
+            &self.host
+        }
+    }
 }
 
 fn normalize_port(value: Option<&Value>) -> u16 {

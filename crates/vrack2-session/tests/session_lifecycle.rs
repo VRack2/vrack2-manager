@@ -44,11 +44,17 @@ impl EventSink for Collector {
 }
 
 fn temp_store(tag: &str) -> (PathBuf, Arc<ConnectionsStore>) {
+    use std::sync::atomic::{AtomicU32, Ordering};
+    static SEQ: AtomicU32 = AtomicU32::new(0);
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_nanos())
         .unwrap_or(0);
-    let dir = std::env::temp_dir().join(format!("v2sess-{tag}-{nanos}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!(
+        "v2sess-{tag}-{nanos}-{}-{}",
+        std::process::id(),
+        SEQ.fetch_add(1, Ordering::Relaxed)
+    ));
     let store = Arc::new(ConnectionsStore::new(AppPaths::new(dir.clone())));
     (dir, store)
 }
@@ -126,5 +132,97 @@ async fn closing_without_a_session_is_harmless() {
     let events = collector.take();
     assert!(events.iter().all(|(channel, _, _)| channel == SESSION_CHANNEL));
     assert!(events.is_empty());
+    std::fs::remove_dir_all(dir).ok();
+}
+
+/// Фейковый мастер: plain-handshake, `systemInfo`, карта сервисов — и гасит
+/// сокет сразу после `serviceUpdateList`, как обрыв на живой платформе.
+async fn spawn_dying_master() -> u16 {
+    use futures_util::stream::TryStreamExt;
+    use futures_util::SinkExt;
+    use tokio::net::TcpListener;
+    use tokio_tungstenite::tungstenite::Message;
+    use tokio_tungstenite::accept_async;
+
+    let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let port = listener.local_addr().expect("addr").port();
+    tokio::spawn(async move {
+        let Ok((stream, _)) = listener.accept().await else {
+            return;
+        };
+        let Ok(mut ws) = accept_async(stream).await else {
+            return;
+        };
+        while let Ok(Some(frame)) = ws.try_next().await {
+            let text = match frame {
+                Message::Text(text) => text,
+                _ => continue,
+            };
+            let Ok(value) = serde_json::from_str::<Value>(text.as_ref()) else {
+                continue;
+            };
+            let Some(index) = value.get("_pkgIndex").cloned() else {
+                continue;
+            };
+            let reply = match value.get("command").and_then(Value::as_str).unwrap_or("") {
+                "systemInfo" => json!({
+                    "result": "success", "_pkgIndex": index, "clientId": 7,
+                    "resultData": { "version": "test" }
+                }),
+                "serviceUpdateList" => {
+                    let ack = json!({
+                        "result": "success", "_pkgIndex": index,
+                        "resultData": { "services": {} }
+                    });
+                    if ws.send(Message::Text(ack.to_string().into())).await.is_err() {
+                        return;
+                    }
+                    let _ = ws.send(Message::Close(None)).await;
+                    break;
+                }
+                _ => json!({ "result": "success", "_pkgIndex": index, "resultData": {} }),
+            };
+            if ws.send(Message::Text(reply.to_string().into())).await.is_err() {
+                return;
+            }
+        }
+    });
+    port
+}
+
+#[tokio::test]
+async fn an_abrupt_server_close_pushes_closed_status() {
+    let (dir, store) = temp_store("death");
+    let collector = Collector::default();
+    let manager = SessionManager::new(Arc::clone(&store), Arc::new(collector.clone()));
+
+    let port = spawn_dying_master().await;
+    let record = store
+        .add(&json!({
+            "name": "dying",
+            "address": format!("ws://127.0.0.1:{port}"),
+            "secret": "s",
+            "private": ""
+        }))
+        .expect("add");
+    let id = record["id"].as_str().unwrap().to_string();
+
+    manager.open(&id).await.expect("open");
+    let mut seen = collector.statuses();
+    assert_eq!(seen.first().expect("first push"), "connecting");
+    assert!(seen.contains(&"connected".to_string()), "открытие должно дойти до connected");
+
+    for _ in 0..50 {
+        if seen.contains(&"closed".to_string()) {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        seen.extend(collector.statuses());
+    }
+    assert!(
+        seen.contains(&"closed".to_string()),
+        "обрыв сокета обязан толкнуть closed, как remote.on('close'): {seen:?}"
+    );
+
     std::fs::remove_dir_all(dir).ok();
 }

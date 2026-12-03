@@ -25,6 +25,10 @@ type WsStream = WebSocketStream<MaybeTlsStream<tokio::net::TcpStream>>;
 /// Как долго ждать ответ на один запрос (эталон — 30 с).
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
 
+/// Потолок на установку TCP/WS-соединения: без него `connect_async` на
+/// недоступном хосте висит до TCP-таймаута ОС, а UI остаётся в «подключении».
+pub const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
+
 #[derive(Debug, Error)]
 pub enum ClientError {
     #[error("vrack2: не удалось подключиться к {url}: {reason}")]
@@ -52,7 +56,9 @@ struct ClientCore {
     pending: Mutex<HashMap<u64, oneshot::Sender<Value>>>,
     writes: mpsc::UnboundedSender<String>,
     shutdown: Mutex<Option<oneshot::Sender<()>>>,
-    broadcasts: broadcast::Sender<Value>,
+    /// Гасится в `fail`, чтобы подписчики (`run_pump`) получили `Closed`
+    /// и сессия перешла в статус `closed`, как `remote.on('close')`.
+    broadcasts: Mutex<Option<broadcast::Sender<Value>>>,
     closed: AtomicBool,
     level: Mutex<u64>,
     timeout: Duration,
@@ -81,8 +87,12 @@ impl VrackClient {
         private_key: Option<&str>,
         timeout: Duration,
     ) -> Result<Self, ClientError> {
-        let (stream, _) = tokio_tungstenite::connect_async(url)
+        let (stream, _) = tokio::time::timeout(CONNECT_TIMEOUT, tokio_tungstenite::connect_async(url))
             .await
+            .map_err(|_| ClientError::Connect {
+                url: url.to_string(),
+                reason: "connection timed out".to_string(),
+            })?
             .map_err(|e| ClientError::Connect {
                 url: url.to_string(),
                 reason: e.to_string(),
@@ -95,7 +105,7 @@ impl VrackClient {
             pending: Mutex::new(HashMap::new()),
             writes: tx,
             shutdown: Mutex::new(Some(shutdown_tx)),
-            broadcasts: broadcast::channel(64).0,
+            broadcasts: Mutex::new(Some(broadcast::channel(64).0)),
             closed: AtomicBool::new(false),
             level: Mutex::new(1000),
             timeout,
@@ -197,7 +207,12 @@ impl VrackClient {
 
     /// Поток широковещательных сообщений сервера (без `channelJoin` их нет).
     pub fn subscribe(&self) -> broadcast::Receiver<Value> {
-        self.core.broadcasts.subscribe()
+        if let Some(tx) = self.core.broadcasts.lock().expect("broadcasts lock").as_ref() {
+            return tx.subscribe();
+        }
+        let (tx, rx) = broadcast::channel(1);
+        drop(tx);
+        rx
     }
 
     pub fn client_id(&self) -> &Value {
@@ -252,6 +267,7 @@ impl ClientCore {
     /// Погасить все ожидание: соединение умерло или канал испорчен.
     fn fail(&self, reason: &str) {
         self.mark_closed();
+        drop(self.broadcasts.lock().expect("broadcasts lock").take());
         let drained: Vec<oneshot::Sender<Value>> = self
             .pending
             .lock()
@@ -323,7 +339,9 @@ async fn run_reader(core: Arc<ClientCore>, mut reads: SplitStream<WsStream>) {
                 }
             }
             Dispatch::Broadcast { .. } => {
-                let _ = core.broadcasts.send(value);
+                if let Some(tx) = core.broadcasts.lock().expect("broadcasts lock").as_ref() {
+                    let _ = tx.send(value);
+                }
             }
             Dispatch::Unmatched(_) => {}
         }

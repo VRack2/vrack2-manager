@@ -11,3 +11,7 @@ thiserror = "2"
 tokio = { version = "1", features = ["rt", "macros", "sync", "time"] }
 vrack2-protocol = { path = "../vrack2-protocol" }
 vrack2-store = { path = "../vrack2-store" }
+
+[dev-dependencies]
+futures-util = "0.3"
+tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["handshake"] }

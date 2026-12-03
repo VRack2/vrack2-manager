@@ -55,10 +55,6 @@ impl AppPaths {
         assigned.map(Path::to_path_buf).unwrap_or(modern)
     }
 
-    pub fn root(&self) -> &Path {
-        &self.root
-    }
-
     pub fn file(&self, name: &str) -> PathBuf {
         self.root.join(name)
     }

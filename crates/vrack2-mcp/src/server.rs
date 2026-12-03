@@ -56,24 +56,12 @@ impl McpServer {
         let settings = self.settings();
         let running = self.running.lock().expect("замок запуска MCP").is_some();
         let error = self.error.lock().expect("замок ошибки MCP").clone();
-        // Тот же курьёз эталона: статус показывает «0.0.0.0» при пустом
-        // host, а endpoint — «127.0.0.1».
-        let display_host = if settings.host.is_empty() {
-            "0.0.0.0".to_string()
-        } else {
-            settings.host.clone()
-        };
-        let endpoint_host = if settings.host.is_empty() {
-            "127.0.0.1".to_string()
-        } else {
-            settings.host.clone()
-        };
         json!({
             "running": running,
             "port": settings.port,
-            "host": display_host,
+            "host": settings.bind_host(),
             "tokenProtected": !settings.token.is_empty(),
-            "endpoint": format!("http://{endpoint_host}:{}/mcp", settings.port),
+            "endpoint": format!("http://{}:{}/mcp", settings.endpoint_host(), settings.port),
             "error": error,
         })
     }
@@ -99,20 +87,12 @@ impl McpServer {
         match call.await {
             Ok(result) => {
                 let result = if result.is_null() { json!({}) } else { result };
-                let entry = self.journal.add(
-                    name,
-                    Some(args),
-                    true,
-                    Some(elapsed_millis(started)),
-                    &serde_json::to_string(&result).unwrap_or_default(),
-                );
+                let text = serde_json::to_string_pretty(&result).unwrap_or_default();
+                let entry = self
+                    .journal
+                    .add(name, Some(args), true, Some(elapsed_millis(started)), &text);
                 self.push("journal", entry);
-                json!({
-                    "content": [{
-                        "type": "text",
-                        "text": serde_json::to_string_pretty(&result).unwrap_or_default(),
-                    }],
-                })
+                json!({ "content": [{ "type": "text", "text": text }] })
             }
             Err(error) => {
                 let entry = self.journal.add(

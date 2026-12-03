@@ -16,6 +16,7 @@ use tokio::net::TcpListener;
 use tokio::task::JoinHandle;
 
 use crate::error::McpError;
+use crate::host_guard::HostGuard;
 use crate::rpc::{McpRpc, RpcReply};
 use crate::server::McpServer;
 use crate::settings::McpSettings;
@@ -26,6 +27,7 @@ const MAX_BODY_BYTES: usize = 1024 * 1024;
 struct AppState {
     server: Arc<McpServer>,
     token: String,
+    guard: HostGuard,
 }
 
 pub struct McpHttp;
@@ -39,11 +41,7 @@ impl McpHttp {
         settings: &McpSettings,
     ) -> Result<(JoinHandle<()>, std::net::SocketAddr), McpError> {
         // Пустой host в Node слушает все интерфейсы — то же даёт 0.0.0.0.
-        let host = if settings.host.trim().is_empty() {
-            "0.0.0.0".to_string()
-        } else {
-            settings.host.clone()
-        };
+        let host = settings.bind_host().to_string();
         let mut addrs = tokio::net::lookup_host((host.as_str(), settings.port))
             .await
             .map_err(|error| {
@@ -62,6 +60,7 @@ impl McpHttp {
         let state = AppState {
             server,
             token: settings.token.clone(),
+            guard: HostGuard::new(&settings.host),
         };
         let app = Router::new()
             .route(
@@ -88,6 +87,14 @@ fn unauthorized() -> Response {
         .into_response()
 }
 
+fn forbidden() -> Response {
+    (
+        StatusCode::FORBIDDEN,
+        Json(json!({ "error": "Forbidden host" })),
+    )
+        .into_response()
+}
+
 fn stateless(message: &'static str) -> Response {
     (StatusCode::METHOD_NOT_ALLOWED, Json(json!({ "error": message }))).into_response()
 }
@@ -97,6 +104,12 @@ async fn handle_post(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
+    if !state.guard.accepts(
+        headers.get(header::HOST).and_then(|value| value.to_str().ok()),
+        headers.get(header::ORIGIN).and_then(|value| value.to_str().ok()),
+    ) {
+        return forbidden();
+    }
     if !state.token.is_empty() {
         let provided = headers
             .get(header::AUTHORIZATION)

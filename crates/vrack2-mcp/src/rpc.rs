@@ -15,7 +15,6 @@ const PARSE_ERROR: i64 = -32700;
 const INVALID_REQUEST: i64 = -32600;
 const METHOD_NOT_FOUND: i64 = -32601;
 const INVALID_PARAMS: i64 = -32602;
-const INTERNAL_ERROR: i64 = -32603;
 
 /// Инструменты и информация о сервере — то, что MCP-слой показывает клиенту.
 /// Boxed-future — трейт используется через `&dyn ToolHost`.
@@ -71,17 +70,6 @@ impl RpcReply {
                 "jsonrpc": "2.0",
                 "id": null,
                 "error": { "code": PARSE_ERROR, "message": "Parse error" },
-            })),
-        }
-    }
-
-    pub fn internal_error(message: impl Into<String>) -> Self {
-        RpcReply {
-            status: 500,
-            body: Some(json!({
-                "jsonrpc": "2.0",
-                "id": null,
-                "error": { "code": INTERNAL_ERROR, "message": message.into() },
             })),
         }
     }

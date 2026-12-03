@@ -5,6 +5,7 @@
 
 pub mod coerce;
 pub mod error;
+pub mod host_guard;
 pub mod http;
 pub mod journal;
 pub mod rpc;
@@ -13,6 +14,7 @@ pub mod settings;
 pub mod tools;
 
 pub use error::McpError;
+pub use host_guard::HostGuard;
 pub use http::McpHttp;
 pub use journal::{McpJournal, MAX_ENTRIES};
 pub use rpc::{McpRpc, RpcReply, ToolHost};

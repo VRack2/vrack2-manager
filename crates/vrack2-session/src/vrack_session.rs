@@ -47,10 +47,6 @@ impl VrackSession {
         }
     }
 
-    pub fn id(&self) -> &str {
-        &self.conn.id
-    }
-
     pub fn snapshot(&self) -> SessionSnapshot {
         let state = self.state.lock().expect("state lock");
         self.snapshot_of(&state)

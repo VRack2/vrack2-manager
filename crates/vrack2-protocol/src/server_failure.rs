@@ -41,9 +41,3 @@ impl fmt::Display for ServerFailure {
 }
 
 impl std::error::Error for ServerFailure {}
-
-impl From<&Value> for ServerFailure {
-    fn from(data: &Value) -> Self {
-        Self::from_result_data(data)
-    }
-}

@@ -6,12 +6,15 @@ use vrack2_mcp::{McpSettings, McpSettingsStore};
 use vrack2_store::AppPaths;
 
 fn temp_dir(tag: &str) -> PathBuf {
+    use std::sync::atomic::{AtomicU32, Ordering};
+    static SEQ: AtomicU32 = AtomicU32::new(0);
     let dir = std::env::temp_dir().join(format!(
-        "v2mcp-{tag}-{}",
+        "v2mcp-{tag}-{}-{}",
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
-            .as_nanos()
+            .as_nanos(),
+        SEQ.fetch_add(1, Ordering::Relaxed)
     ));
     std::fs::create_dir_all(&dir).expect("временный каталог");
     dir

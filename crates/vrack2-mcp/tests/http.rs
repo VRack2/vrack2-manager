@@ -61,12 +61,15 @@ impl CommandGateway for FakeGateway {
 }
 
 fn temp_dir(tag: &str) -> PathBuf {
+    use std::sync::atomic::{AtomicU32, Ordering};
+    static SEQ: AtomicU32 = AtomicU32::new(0);
     let dir = std::env::temp_dir().join(format!(
-        "v2mcp-http-{tag}-{}",
+        "v2mcp-http-{tag}-{}-{}",
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
-            .as_nanos()
+            .as_nanos(),
+        SEQ.fetch_add(1, Ordering::Relaxed)
     ));
     std::fs::create_dir_all(&dir).expect("временный каталог");
     dir
@@ -217,4 +220,63 @@ async fn notification_is_accepted_without_body() {
     let (status, body) = request(addr, "POST", &note, None).await;
     assert_eq!(status, 202);
     assert!(body.is_empty());
+}
+
+async fn raw_post(
+    addr: std::net::SocketAddr,
+    host: &str,
+    origin: Option<&str>,
+    body: &str,
+) -> u16 {
+    let mut stream = TcpStream::connect(addr).await.expect("подключение");
+    let origin_line = origin
+        .map(|value| format!("Origin: {value}\r\n"))
+        .unwrap_or_default();
+    let head = format!(
+        "POST /mcp HTTP/1.1\r\nHost: {host}\r\n{origin_line}Content-Type: text/plain\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    );
+    stream.write_all(head.as_bytes()).await.expect("запрос");
+    stream.flush().await.expect("flush");
+    let mut raw = Vec::new();
+    stream.read_to_end(&mut raw).await.expect("ответ");
+    let text = String::from_utf8_lossy(&raw).into_owned();
+    let (head, _body) = text.split_once("\r\n\r\n").expect("HTTP-ответ");
+    head.lines()
+        .next()
+        .expect("стартовая строка")
+        .split_whitespace()
+        .nth(1)
+        .expect("статус")
+        .parse()
+        .expect("числовой статус")
+}
+
+#[tokio::test]
+async fn foreign_host_and_origin_get_forbidden() {
+    let (addr, _sink) = serve("").await;
+    let init = json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {} }).to_string();
+
+    // DNS rebinding: Host указывает на чужой домен, а доехали мы по 127.0.0.1.
+    assert_eq!(raw_post(addr, "rebinding.test:4405", None, &init).await, 403);
+    // Страница http://evil.example из браузера — cross-site POST.
+    assert_eq!(
+        raw_post(addr, &addr.to_string(), Some("http://evil.example"), &init).await,
+        403
+    );
+    // file:// страницы дают Origin "null" — тоже чужие.
+    assert_eq!(
+        raw_post(addr, &addr.to_string(), Some("null"), &init).await,
+        403
+    );
+    // Свои имена и IP — ок.
+    assert_eq!(raw_post(addr, &addr.to_string(), None, &init).await, 200);
+    assert_eq!(
+        raw_post(addr, "localhost:4405", Some("http://localhost:3000"), &init).await,
+        200
+    );
+    assert_eq!(
+        raw_post(addr, "127.0.0.1:4405", Some("http://127.0.0.1:1420"), &init).await,
+        200
+    );
 }

@@ -1,7 +1,7 @@
 //! Приведение `Value` к JS-семантике: truthiness и `String(v)`/`${v}`.
 //! Порт поведений Node, от которых зависят тексты ошибок и нормализация.
 
-use serde_json::{Map, Value};
+use serde_json::Value;
 
 pub fn truthy(value: Option<&Value>) -> bool {
     match value {
@@ -58,12 +58,4 @@ pub fn keys(object: Option<&Value>) -> Vec<(String, Value)> {
             .collect(),
         _ => Vec::new(),
     }
-}
-
-pub fn object(items: Vec<(String, Value)>) -> Value {
-    let mut map = Map::new();
-    for (key, value) in items {
-        map.insert(key, value);
-    }
-    Value::Object(map)
 }

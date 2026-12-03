@@ -9,11 +9,17 @@ use vrack2_store::app_paths::CONNECTIONS_FILE;
 use vrack2_store::{AppPaths, ConnectionsStore, StoreError};
 
 fn temp(tag: &str) -> PathBuf {
+    use std::sync::atomic::{AtomicU32, Ordering};
+    static SEQ: AtomicU32 = AtomicU32::new(0);
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_nanos())
         .unwrap_or(0);
-    let dir = std::env::temp_dir().join(format!("v2{tag}-{nanos}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!(
+        "v2{tag}-{nanos}-{}-{}",
+        std::process::id(),
+        SEQ.fetch_add(1, Ordering::Relaxed)
+    ));
     fs::create_dir_all(&dir).expect("temp dir");
     dir
 }
