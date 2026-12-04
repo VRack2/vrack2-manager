@@ -35,32 +35,33 @@
   top: 0;
   z-index: 5;
   display: flex;
-  gap: 4px;
   margin: 0 -12px;
-  padding: 8px 12px 4px;
+  padding: 0;
   background: var(--bg-sunken);
   flex: none;
 }
+/* Полоса кнопок — часть панели, как activity bar в VS Code: кнопки делят
+   ширину нацело, без паддингов, скруглений и фона; только смена цвета. */
 .sess-nav__tool-btn {
+  flex: 1 1 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  height: 38px;
   padding: 0;
-  border: none;
-  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  border-radius: 0;
   background: transparent;
   color: var(--text-dim);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition: color 0.15s, border-color 0.15s;
 }
-.sess-nav__tool-btn:hover {
-  background: var(--bg-hover);
+.sess-nav__tool-btn:hover,
+.sess-nav__tool-btn:active {
   color: var(--text);
+  border-color: var(--border);
 }
 .sess-nav__tool-btn.is-on {
-  background: var(--accent-soft);
   color: var(--accent);
 }
 
@@ -72,6 +73,11 @@
 .sess-nav.is-mini .sess-nav__tools {
   flex-direction: column;
   margin: 0 -11px;
+}
+/* В вертикальной полосе кнопки не тянутся по высоте — только на ширину. */
+.sess-nav.is-mini .sess-nav__tool-btn,
+.sess-nav.is-float .sess-nav__tool-btn {
+  flex: none;
 }
 .sess-nav.is-mini .sess-nav__services {
   display: none;

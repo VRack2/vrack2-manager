@@ -41,9 +41,9 @@
 }
 
 .console {
-  position: fixed;
-  top: 64px;
-  left: 252px;
+  position: absolute;
+  top: 12px;
+  left: 293px; /* сесс-нав (280 + рамка) + такой же отступ 12px, что и справа */
   right: 12px;
   bottom: 12px;
   z-index: 900;
@@ -54,6 +54,13 @@
   border-radius: var(--radius);
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
   overflow: hidden;
+}
+
+/* Свёрнутый (mini) или плавающий сесс-нав занимает 50px + рамка — панель
+   начинается сразу за ним, сохраняя тот же 12px зазор. */
+.sess-nav.is-mini ~ .console,
+.sess-nav.is-float ~ .console {
+  left: 63px;
 }
 
 .console__head {
