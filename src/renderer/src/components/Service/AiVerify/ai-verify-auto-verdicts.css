@@ -1,0 +1,23 @@
+/* AiVerifyAutoVerdicts — чипы auto-вердиктов бандла. */
+
+.ai-av {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ai-av__chip {
+  font-size: 11.5px;
+  font-family: var(--mono, ui-monospace, monospace);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--bg-hover);
+  color: var(--text-dim);
+}
+.ai-av__chip.is-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.ai-av__chip.is-fail {
+  background: var(--danger-soft);
+  color: var(--danger);
+}

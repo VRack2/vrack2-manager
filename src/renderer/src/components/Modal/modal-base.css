@@ -17,6 +17,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+  overflow: hidden;
 }
 .modal-base__head {
   display: flex;
@@ -44,9 +45,28 @@
   color: var(--text);
   background: var(--bg-hover);
 }
+/* Верхняя строка с навигацией: табы на всю ширину + крестик справа. */
+.modal-base__nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.modal-base__nav .modal-base__close {
+  flex: none;
+}
+/* Контент под таббаром — фон основного окна, таббар читается как шапка. */
+.modal-base__nav + .modal-base__body {
+  background: var(--bg);
+}
 .modal-base__body {
+  flex: 1;
+  min-height: 0;
   padding: 18px;
   overflow: auto;
+  overscroll-behavior: none;
 }
 .modal-base__body--plain {
   padding: 0;

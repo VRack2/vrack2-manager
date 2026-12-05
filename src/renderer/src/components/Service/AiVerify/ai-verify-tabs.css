@@ -1,0 +1,28 @@
+/* AiVerify — панель-подложка таббарa; сами табы — общий .sess-nav__item
+   (session.css), здесь только горизонтальная раскладка. Табы живут в
+   незалипающей зоне модалки (.modal-base__nav) или под заголовком раздела,
+   контент скроллится под ними. --fill: панель и табы растянуты на всю ширину. */
+
+.ai-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+.ai-tabs .sess-nav__item {
+  width: auto;
+  padding-left: 18px;
+  padding-right: 18px;
+}
+.ai-tabs--fill {
+  flex: 1;
+}
+.ai-tabs--fill .sess-nav__item {
+  flex: 1;
+  justify-content: center;
+  text-align: center;
+}

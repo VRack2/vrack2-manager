@@ -52,6 +52,7 @@ const sections = computed(() => [
   { key: 'svc.information', icon: 'info', enabled: true },
   { key: 'svc.errors', icon: 'file', count: true, enabled: true },
   { key: 'svc.journal', icon: 'journal', enabled: true },
+  { key: 'svc.aiverify', icon: 'warning', enabled: true },
   { key: 'svc.serviceStructure', icon: 'structure', enabled: props.run },
   { key: 'svc.serviceApi', icon: 'plug', enabled: props.run }
 ])

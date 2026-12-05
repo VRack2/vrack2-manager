@@ -1,0 +1,15 @@
+/* AiVerifyEvidenceMetrics — стек карточек графиков метрик-зеркал. */
+
+.ai-evm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ai-evm__nodata {
+  margin: 0;
+  padding: 10px 0;
+  color: var(--text-faint);
+  font-size: 12px;
+  font-family: var(--mono, ui-monospace, monospace);
+  border-bottom: 1px solid var(--border);
+}

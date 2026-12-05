@@ -1,0 +1,18 @@
+/* AiVerifyReportModal — вкладки и заголовки секций; карточка и списки живут
+   в своих виджетах. */
+
+.ai-check {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ai-check__h {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ai-check__h--sub {
+  margin-top: 14px;
+}

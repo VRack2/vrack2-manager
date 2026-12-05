@@ -1,0 +1,104 @@
+/* AiVerifySpecCard — спецификация здоровья сервиса: список точек проверки. */
+
+.ai-spec__intent {
+  margin: 8px 0;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.ai-spec__problems {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--danger);
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+.ai-spec__problem-list code {
+  display: block;
+  font-size: 12px;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  margin-bottom: 4px;
+}
+.ai-spec__list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 4px 12px;
+}
+.ai-spec__item {
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--border);
+}
+.ai-spec__item:last-child {
+  border-bottom: none;
+}
+.ai-spec__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ai-spec__id {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 12.5px;
+  color: var(--text);
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-spec__spacer {
+  flex: 1;
+}
+.ai-spec__sev,
+.ai-spec__tag,
+.ai-spec__tier {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  background: var(--bg-hover);
+  color: var(--text-dim);
+}
+.ai-spec__sev.is-critical,
+.ai-spec__sev.is-high {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.ai-spec__sev.is-medium {
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  color: var(--warn);
+}
+.ai-spec__tag {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-weight: 400;
+  border: 1px solid var(--border);
+}
+.ai-spec__claim {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ai-spec__covered {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 10px 12px;
+}
+.ai-spec__covered-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--warn);
+}
+.ai-spec__covered-item {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}

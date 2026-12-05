@@ -1,0 +1,35 @@
+/* AiVerifyBundleView — мета снимка и предупреждения; секции живут в своих виджетах. */
+
+.ai-bundle {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ai-bundle__meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.ai-bundle__hash {
+  font-family: var(--mono, ui-monospace, monospace);
+  color: var(--accent);
+}
+.ai-bundle__meta .is-run {
+  color: var(--ok);
+}
+.ai-bundle__meta .is-stop {
+  color: var(--danger);
+}
+.ai-bundle__warn {
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+.ai-bundle__warn-line {
+  margin: 2px 0;
+  font-size: 12.5px;
+  color: var(--warn);
+}

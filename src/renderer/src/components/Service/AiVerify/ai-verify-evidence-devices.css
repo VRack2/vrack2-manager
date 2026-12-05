@@ -1,0 +1,27 @@
+/* AiVerifyEvidenceDevices — таблица устройств бандла. */
+
+.ai-evd__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.ai-evd__table th,
+.ai-evd__table td {
+  text-align: left;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.ai-evd__table th {
+  color: var(--text-dim);
+  font-weight: 600;
+}
+.ai-evd__table .is-run {
+  color: var(--ok);
+}
+.ai-evd__table .is-stop {
+  color: var(--danger);
+}
+.ai-evd__mono {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 12px;
+}

@@ -12,6 +12,7 @@ const props = defineProps({
   data: { type: Array, required: true },
   yFormat: { type: Function, required: true },
   periodMs: { type: Number, required: true },
+  endAt: { type: Number, default: null },
   size: { type: String, default: 'middle' },
   vAlign: { type: Number, default: 1 }
 })
@@ -65,9 +66,8 @@ function draw() {
   const plotH = H - pad.top - pad.bottom
   if (plotW <= 10 || plotH <= 10) return
 
-  const now = Date.now()
-  const t0 = now - props.periodMs
-  const t1 = now
+  const t1 = props.endAt || Date.now()
+  const t0 = t1 - props.periodMs
 
   // Диапазон Y зависит от режима масштабирования.
   let minY = Infinity
@@ -222,9 +222,8 @@ async function onCanvasMouseMove(e) {
   const plotW = W - pad.left - pad.right
   if (plotW <= 0) return
 
-  const now = Date.now()
-  const t0 = now - props.periodMs
-  const t1 = now
+  const t1 = props.endAt || Date.now()
+  const t0 = t1 - props.periodMs
   const ratio = (mouseX - pad.left) / plotW
   const time = t0 + ratio * (t1 - t0)
 
@@ -290,6 +289,7 @@ onBeforeUnmount(() => {
 watch(() => props.data, draw)
 watch(() => props.series, draw)
 watch(() => props.periodMs, draw)
+watch(() => props.endAt, draw)
 watch(() => props.vAlign, draw)
 watch(() => props.size, draw)
 </script>

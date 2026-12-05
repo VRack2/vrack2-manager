@@ -31,12 +31,14 @@ const sectionRoute = {
   'svc.information': 'service-info',
   'svc.errors': 'service-errors',
   'svc.journal': 'service-journal',
+  'svc.aiverify': 'service-aiverify',
   'svc.serviceApi': 'service-api'
 }
 const routeSection = {
   'service-info': 'svc.information',
   'service-errors': 'svc.errors',
   'service-journal': 'svc.journal',
+  'service-aiverify': 'svc.aiverify',
   'service-api': 'svc.serviceApi'
 }
 
@@ -203,6 +205,7 @@ function panelProps(r) {
   const command = (cmd, payload) => session.command(cmd, payload)
   if (r.name === 'service-errors') return { command, sid: props.sid, errors: (live.value && live.value.errors) || 0 }
   if (r.name === 'service-journal') return { command, sid: props.sid, devices: devices.value }
+  if (r.name === 'service-aiverify') return { command, sid: props.sid }
   if (r.name === 'service-api') return { command, sid: props.sid }
   if (isDeviceRoute(r.name))
     return { sid: props.sid, device: selectedDevice.value, command, structure: structure.value }

@@ -6,6 +6,7 @@ import ServiceView from './ServiceView.vue'
 import ServiceInfoPanel from '../components/Service/Info/ServiceInfoPanel.vue'
 import ServiceErrorsPanel from '../components/Service/Errors/ServiceErrorsPanel.vue'
 import ServiceJournalPanel from '../components/Service/Journal/ServiceJournalPanel.vue'
+import ServiceAiVerifyPanel from '../components/Service/AiVerify/ServiceAiVerifyPanel.vue'
 import ServiceApiPanel from '../components/Service/Api/ServiceApiPanel.vue'
 import DeviceView from '../components/Service/Device/DeviceView.vue'
 import DeviceInfoPanel from '../components/Service/Device/DeviceInfoPanel.vue'
@@ -74,6 +75,7 @@ function makeRouter() {
           { path: '', name: 'service-info', component: ServiceInfoPanel },
           { path: 'errors', name: 'service-errors', component: ServiceErrorsPanel },
           { path: 'journal', name: 'service-journal', component: ServiceJournalPanel },
+          { path: 'aiverify', name: 'service-aiverify', component: ServiceAiVerifyPanel },
           { path: 'api', name: 'service-api', component: ServiceApiPanel },
           {
             path: 'device/:did',
@@ -134,7 +136,7 @@ describe('ServiceView (средняя панель сервиса)', () => {
     }
   })
 
-  it('renders the five stub sections of the service with the errors count', async () => {
+  it('renders the six sections of the service with the errors count', async () => {
     const w = mountView(makeSession(), makeServices())
     await flushPromises()
     const items = [...w.findAll('.svc-panel__menu-item')]
@@ -142,6 +144,7 @@ describe('ServiceView (средняя панель сервиса)', () => {
       'Информация',
       'Ошибки',
       'Журнал',
+      'AI Проверки',
       'Структура Сервиса',
       'API Сервиса'
     ])
@@ -403,8 +406,10 @@ describe('ServiceView (область «Информация»)', () => {
     expect(items[1].classes()).toContain('active')
     // Журнал — команды мастера: доступен и остановленному сервису.
     expect(items[2].attributes('disabled')).toBeUndefined()
+    // AI Проверки — результаты мастера: тоже доступны остановленному.
+    expect(items[3].attributes('disabled')).toBeUndefined()
     // Структура известна только на запущенном сервисе — тоже задизейблена.
-    expect(items[3].attributes('disabled')).toBeDefined()
+    expect(items[4].attributes('disabled')).toBeDefined()
     await items[0].trigger('click')
     await flushPromises()
     expect(w.find('.svc-info').exists()).toBe(true)
@@ -445,32 +450,46 @@ describe('ServiceView (область «Информация»)', () => {
     expect(w.findAll('.svc-panel__menu-item')[2].attributes('disabled')).toBeUndefined()
   })
 
+  it('AI checks section opens, loads the report feed and stays available for a stopped service', async () => {
+    const session = makeSession()
+    const services = makeServices({ services: { 'svc-a': { id: 'svc-a', name: 'Alpha', run: false, errors: 0 } } })
+    const w = mountView(session, services)
+    await flushPromises()
+    const items = [...w.findAll('.svc-panel__menu-item')]
+    expect(items[3].attributes('disabled')).toBeUndefined()
+    await items[3].trigger('click')
+    await flushPromises()
+    expect(w.find('.ai-panel').exists()).toBe(true)
+    expect(session.command).toHaveBeenCalledWith('aiVerifyReportList', { service: 'svc-a', period: 'now-7d:now', limit: 50 })
+    expect(w.findAll('.svc-panel__menu-item')[3].classes()).toContain('active')
+  })
+
   it('service API is available for a running service and loads the command list', async () => {
     const session = makeSession()
     const w = mountView(session, makeServices())
     await flushPromises()
     const items = [...w.findAll('.svc-panel__menu-item')]
-    expect(items[4].attributes('disabled')).toBeUndefined()
-    await items[4].trigger('click')
+    expect(items[5].attributes('disabled')).toBeUndefined()
+    await items[5].trigger('click')
     await flushPromises()
     expect(w.find('.svc-api').exists()).toBe(true)
     expect(session.command).toHaveBeenCalledWith('serviceCommandsList', { service: 'svc-a' })
     expect(w.find('.svc-info').exists()).toBe(false)
-    expect(w.findAll('.svc-panel__menu-item')[4].classes()).toContain('active')
+    expect(w.findAll('.svc-panel__menu-item')[5].classes()).toContain('active')
   })
 
   it('service API menu item is disabled for a stopped service', async () => {
     const services = makeServices({ services: { 'svc-a': { id: 'svc-a', name: 'Alpha', run: false, errors: 0 } } })
     const w = mountView(makeSession(), services)
     await flushPromises()
-    expect(w.findAll('.svc-panel__menu-item')[4].attributes('disabled')).toBeDefined()
+    expect(w.findAll('.svc-panel__menu-item')[5].attributes('disabled')).toBeDefined()
   })
 
   it('stopping the service while in its API returns to information', async () => {
     const services = makeServices()
     const w = mountView(makeSession(), services)
     await flushPromises()
-    await w.findAll('.svc-panel__menu-item')[4].trigger('click')
+    await w.findAll('.svc-panel__menu-item')[5].trigger('click')
     await flushPromises()
     expect(w.find('.svc-api').exists()).toBe(true)
     services.applyUpdate({ id: 'svc-a', run: false, errors: 0 })
@@ -485,8 +504,8 @@ describe('ServiceView (модалка «Структура Сервиса»)', (
     const w = mountView(makeSession(), makeServices())
     await flushPromises()
     const items = [...w.findAll('.svc-panel__menu-item')]
-    expect(items[3].attributes('disabled')).toBeUndefined()
-    await items[3].trigger('click')
+    expect(items[4].attributes('disabled')).toBeUndefined()
+    await items[4].trigger('click')
     await flushPromises()
     expect(w.find('.svc-structure').exists()).toBe(true)
     // Раздел не переключается: «Информация» остаётся активной.
@@ -497,7 +516,7 @@ describe('ServiceView (модалка «Структура Сервиса»)', (
   it('closes the modal from its close button', async () => {
     const w = mountView(makeSession(), makeServices())
     await flushPromises()
-    await w.findAll('.svc-panel__menu-item')[3].trigger('click')
+    await w.findAll('.svc-panel__menu-item')[4].trigger('click')
     expect(w.find('.svc-structure').exists()).toBe(true)
     await w.find('.svc-structure__close').trigger('click')
     expect(w.find('.svc-structure').exists()).toBe(false)
@@ -507,7 +526,7 @@ describe('ServiceView (модалка «Структура Сервиса»)', (
     const services = makeServices()
     const w = mountView(makeSession(), services)
     await flushPromises()
-    await w.findAll('.svc-panel__menu-item')[3].trigger('click')
+    await w.findAll('.svc-panel__menu-item')[4].trigger('click')
     expect(w.find('.svc-structure').exists()).toBe(true)
     services.applyUpdate({ id: 'svc-a', run: false, errors: 0 })
     await flushPromises()
