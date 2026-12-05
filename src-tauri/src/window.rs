@@ -47,7 +47,39 @@ pub fn create(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     #[cfg(target_os = "macos")]
     let builder = builder.title_bar_style(TitleBarStyle::Overlay).hidden_title(true);
 
-    builder.build()
+    let window = builder.build()?;
+
+    // macOS: отключить rubber-band webview — на перекруте прокрутки окно
+    // не смещается и не пружинит (tauri 2.13 не отдаёт bounces наружу).
+    // setup() выполняется до event loop, а with_webview ждёт главный поток —
+    // поэтому на отдельном потоке.
+    #[cfg(target_os = "macos")]
+    {
+        let handle = window.clone();
+        std::thread::spawn(move || disable_bounce(&handle));
+    }
+
+    Ok(window)
+}
+
+/// Rubber-band off: `setBounces:` есть только в iOS-заголовках WebKit, на
+/// macOS он существует как приватный `_setBounces:` — зовёмguarded по
+/// respondsToSelector, чтобы неизвестный селектор не уронил процесс.
+#[cfg(target_os = "macos")]
+fn disable_bounce(window: &WebviewWindow) {
+    let _ = window.with_webview(|webview| unsafe {
+        let view = webview.inner() as *mut objc2::runtime::AnyObject;
+        let pub_sel = objc2::sel!(setBounces:);
+        let priv_sel = objc2::sel!(_setBounces:);
+        let has_pub: bool = objc2::msg_send![view, respondsToSelector: pub_sel];
+        if has_pub {
+            let _: () = objc2::msg_send![view, setBounces: false];
+        }
+        let has_priv: bool = objc2::msg_send![view, respondsToSelector: priv_sel];
+        if has_priv {
+            let _: () = objc2::msg_send![view, _setBounces: false];
+        }
+    });
 }
 
 /// Показывает существующее окно или создаёт новое: dock-reopen (macOS)

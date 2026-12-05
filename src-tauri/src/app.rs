@@ -15,7 +15,13 @@ use crate::window;
 
 pub fn run() {
     let app = tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_dialog::init());
+    // Dev-only: WebDriver-сервер (tauri-plugin-webdriver-automation) внутри
+    // приложения — клик/чтение DOM/скриншот по HTTP 127.0.0.1:{порт из
+    // stdout}, без внешних драйверов и прав macOS.
+    #[cfg(debug_assertions)]
+    let app = app.plugin(tauri_plugin_webdriver_automation::init());
+    let app = app
         .invoke_handler(tauri::generate_handler![
             dialogs::save_json_file,
             dialogs::open_json_file,
