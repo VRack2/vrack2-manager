@@ -1,4 +1,6 @@
-/* AiVerifyVerdictList — строки вердиктов отчёта. */
+/* AiVerifyVerdictList — вердикты по точкам спеки. Иерархия: имя точки —
+   первичный текст, обоснование — тело, severity/tier/хеш — мета, claim —
+   контекст. Не разобравшиеся точки — приглушённая группа без тела. */
 
 .ai-vl {
   list-style: none;
@@ -6,21 +8,36 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 10px;
 }
-.ai-vl li {
+.ai-vl__item {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 12.5px;
-  padding: 4px 6px;
+  flex-direction: column;
+  padding: 12px 14px;
   border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+}
+.ai-vl__item.is-skipped {
   background: var(--bg-sunken);
+  border-color: transparent;
+  padding: 8px 14px;
+}
+.ai-vl__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+.ai-vl__spacer {
+  flex: 1;
 }
 .ai-vl__verdict {
-  font-size: 10.5px;
+  flex-shrink: 0;
+  font-size: 11px;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 3px 10px;
   border-radius: 999px;
   background: var(--bg-hover);
   color: var(--text-dim);
@@ -41,17 +58,93 @@
 }
 .ai-vl__verdict.is-skipped {
   background: var(--bg-hover);
-  color: var(--text-faint);
-}
-.ai-vl__point {
-  font-family: var(--mono, ui-monospace, monospace);
-  white-space: nowrap;
-}
-.ai-vl__reason {
-  flex: 1;
-  min-width: 0;
   color: var(--text-dim);
 }
-.ai-vl__reason i {
+.ai-vl__point {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ai-vl__item.is-skipped .ai-vl__point {
+  font-size: 14px;
+  color: var(--text-dim);
+}
+.ai-vl__sev,
+.ai-vl__tier,
+.ai-vl__hash {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  background: var(--bg-hover);
+  color: var(--text-dim);
+}
+.ai-vl__sev.is-critical,
+.ai-vl__sev.is-high {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.ai-vl__sev.is-medium {
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  color: var(--warn);
+}
+.ai-vl__item.is-skipped .ai-vl__sev {
+  background: var(--bg-hover);
+  color: var(--text-dim);
+}
+.ai-vl__tier {
+  font-family: var(--mono);
   color: var(--text-faint);
+}
+.ai-vl__hash {
+  font-family: var(--mono);
+}
+.ai-vl__hash--none {
+  background: none;
+  padding: 2px 0;
+  font-family: var(--font);
+  color: var(--text-faint);
+}
+.ai-vl__label {
+  margin: 12px 0 3px;
+  font-size: var(--label-size);
+  font-weight: 600;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.ai-vl__item.is-skipped .ai-vl__label {
+  margin: 7px 0 2px;
+  color: var(--text-faint);
+}
+.ai-vl__claim {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.ai-vl__item.is-skipped .ai-vl__claim {
+  font-size: 12.5px;
+  color: var(--text-faint);
+}
+.ai-vl__reason {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.ai-vl__item.is-skipped .ai-vl__reason {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.ai-vl__note {
+  color: var(--text-dim);
 }

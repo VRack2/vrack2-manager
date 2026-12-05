@@ -1,0 +1,216 @@
+/* AiVerifyReportHeader — сводный вердикт, полоса распределения, мета,
+   предупреждения. Один виджет, один файл. */
+
+.ai-header {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ai-header__top {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.ai-header__verdict {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.ai-header__badge {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  background: var(--bg-hover);
+}
+.ai-header__verdict-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ai-header__verdict-title {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.ai-header__verdict-sub {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.ai-header__verdict.is-fail .ai-header__badge {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+.ai-header__verdict.is-fail .ai-header__verdict-title {
+  color: var(--danger);
+}
+.ai-header__verdict.is-ok .ai-header__badge {
+  color: var(--ok);
+  background: var(--ok-soft);
+}
+.ai-header__verdict.is-ok .ai-header__verdict-title {
+  color: var(--ok);
+}
+.ai-header__verdict.is-attention .ai-header__badge {
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+.ai-header__verdict.is-attention .ai-header__verdict-title {
+  color: var(--warn);
+}
+
+.ai-header__meter {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ai-header__bar {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+  min-width: 160px;
+}
+.ai-header__seg {
+  height: 100%;
+  border-radius: 3px;
+  min-width: 8px;
+}
+.ai-header__seg.is-ok,
+.ai-header__legend-dot.is-ok {
+  background: var(--ok);
+}
+.ai-header__seg.is-fail,
+.ai-header__legend-dot.is-fail {
+  background: var(--danger);
+}
+.ai-header__seg.is-warn,
+.ai-header__legend-dot.is-warn {
+  background: var(--warn);
+}
+.ai-header__seg.is-sk,
+.ai-header__legend-dot.is-sk {
+  background: var(--text-faint);
+}
+.ai-header__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.ai-header__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+  color: var(--text-dim);
+}
+.ai-header__legend-item.is-zero {
+  opacity: 0.5;
+}
+.ai-header__legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.ai-header__legend-value {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.ai-header__meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  border-top: 1px solid var(--border);
+}
+.ai-header__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 12px 18px 0;
+  border-left: 1px solid var(--border);
+}
+.ai-header__cell:first-child {
+  border-left: none;
+  padding-left: 0;
+}
+.ai-header__label {
+  font-size: var(--label-size);
+  font-weight: 700;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+}
+.ai-header__value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  word-break: break-word;
+}
+.ai-header__value--mono {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+}
+.ai-header__value-sub {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+.ai-header__actor {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.ai-header__avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ai-header__warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.ai-header__warn-list {
+  margin: 0;
+  padding: 0 0 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ai-header__warn-list li {
+  font-size: 13px;
+  color: var(--text);
+}

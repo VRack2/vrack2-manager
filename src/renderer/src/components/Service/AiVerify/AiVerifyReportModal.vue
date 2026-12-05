@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from '../../../composables/useI18n.js'
 import ModalBase from '../../Modal/ModalBase.vue'
+import AiVerifyReportHeader from './AiVerifyReportHeader.vue'
 import AiVerifyReportSummary from './AiVerifyReportSummary.vue'
 import AiVerifyVerdictList from './AiVerifyVerdictList.vue'
 import AiVerifyAutoVerdicts from './AiVerifyAutoVerdicts.vue'
@@ -18,7 +19,8 @@ import './ai-verify-report-modal.css'
 // не ошибка: отчёт мог не пережить рестарт мастера.
 const props = defineProps({
   command: { type: Function, required: true },
-  reportId: { type: String, required: true }
+  reportId: { type: String, required: true },
+  points: { type: Array, default: () => [] }
 })
 const emit = defineEmits(['close'])
 
@@ -46,6 +48,11 @@ const autoVerdicts = computed(() => (bundle.value ? normalizeAutoVerdicts(bundle
 const truncated = computed(() => (bundle.value && Array.isArray(bundle.value.truncated) ? bundle.value.truncated : []))
 const missingEv = computed(() => (bundle.value && Array.isArray(bundle.value.missing) ? bundle.value.missing : []))
 const specErrors = computed(() => (bundle.value && Array.isArray(bundle.value.specErrors) ? bundle.value.specErrors : []))
+
+const counts = computed(() => {
+  const v = (report.value && report.value.verdicts) || {}
+  return { ok: v.ok || 0, fail: v.fail || 0, inc: v.inconclusive || 0, nod: v['no-data'] || 0, sk: v.skipped || 0 }
+})
 
 const BUNDLE_LABELS = {
   devices: 'svc.ai.devices',
@@ -78,13 +85,15 @@ const warnings = computed(() => {
 <template>
   <ModalBase width="900px" height="min(900px, 92vh)" :close-label="t('common.cancel')" @close="emit('close')">
     <template #nav>
-      <div v-if="data" class="ai-tabs ai-tabs--fill">
+      <div v-if="data" class="ai-tabs ai-tabs--fill" role="tablist">
         <button
           v-for="tab in tabs"
           :key="tab.id"
           type="button"
+          role="tab"
           class="sess-nav__item"
           :class="{ active: activeTab === tab.id }"
+          :aria-selected="activeTab === tab.id"
           @click="active = tab.id"
         >
           {{ tab.label }}
@@ -95,18 +104,23 @@ const warnings = computed(() => {
     <p v-else-if="missing" class="notice">{{ t('svc.ai.checkGone') }}</p>
     <p v-else-if="error" class="notice">{{ error }}</p>
     <div v-else class="ai-check">
+      <AiVerifyReportHeader :report="report" :counts="counts" :warnings="warnings" />
       <template v-if="activeTab === 'summary'">
-        <AiVerifyReportSummary :report="report" :warnings="warnings" />
+        <AiVerifyReportSummary :report="report" />
         <p v-if="!bundle" class="notice">{{ t('svc.ai.reportNoEvidence') }}</p>
       </template>
       <section v-else-if="activeTab === 'checks'">
-        <AiVerifyVerdictList :verdicts="verdicts" />
+        <AiVerifyVerdictList :verdicts="verdicts" :points="points" />
         <template v-if="autoVerdicts.length">
           <h3 class="ai-check__h ai-check__h--sub">{{ t('svc.ai.autoVerdicts') }}</h3>
           <AiVerifyAutoVerdicts :verdicts="autoVerdicts" />
         </template>
       </section>
-      <AiVerifyEvidenceDevices v-else-if="activeTab === 'devices'" :devices="devices" />
+      <AiVerifyEvidenceDevices
+        v-else-if="activeTab === 'devices'"
+        :devices="devices"
+        :structure="bundle && bundle.structure"
+      />
       <AiVerifyEvidenceMetrics v-else-if="activeTab === 'metrics'" :metrics="metrics" :period="report.window" />
       <AiVerifyEvidenceLogs v-else-if="activeTab === 'logs'" :logs="logs" />
     </div>

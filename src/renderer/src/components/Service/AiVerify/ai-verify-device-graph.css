@@ -1,0 +1,66 @@
+/* AiVerifyDeviceGraph — фокус-схема устройства: карточки, боксы портов,
+   цветные соединения. */
+
+.ai-dgraph__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ai-dgraph__edge {
+  fill: none;
+  stroke-width: 2.4;
+  opacity: 0.9;
+}
+.ai-dgraph__card rect {
+  fill: var(--bg-hover);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.ai-dgraph__card--center rect {
+  stroke: var(--border-strong, var(--border));
+}
+.ai-dgraph__card-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  fill: var(--text-dim);
+}
+.ai-dgraph__center-id {
+  font-size: 17px;
+  font-weight: 700;
+  fill: var(--text);
+}
+.ai-dgraph__center-type {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  fill: var(--text-dim);
+}
+.ai-dgraph__col-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--text-dim);
+}
+.ai-dgraph__box {
+  fill: var(--bg-sunken);
+  stroke: var(--border);
+  stroke-width: 0.5;
+}
+.ai-dgraph__box-text {
+  font-size: 14px;
+  fill: var(--text);
+}
+.ai-dgraph__dot {
+  stroke: var(--bg-hover);
+  stroke-width: 2;
+}
+.ai-dgraph__node-dot.is-run {
+  fill: var(--ok);
+}
+.ai-dgraph__node-dot.is-stop {
+  fill: var(--danger);
+}
+.ai-dgraph__node-dot.is-unknown {
+  fill: var(--text-faint);
+}

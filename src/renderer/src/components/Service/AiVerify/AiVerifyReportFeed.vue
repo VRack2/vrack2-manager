@@ -6,9 +6,10 @@ import { fmtDate, fmtClock } from '../../../utils/format-time.js'
 import { formatDuration } from '../../../utils/format-duration.js'
 import './ai-verify-report-feed.css'
 
-// Лента отчётов aiVerifyReportList по идиому раздела «Журнал»: карточка
-// фильтров (ПЕРИОД/ЗАПИСЕЙ), карточка списка с шапкой «последних N из M»,
-// строки через разделитель с точкой статуса. Красная строка = есть fail.
+// Лента отчётов aiVerifyReportList: панель фильтров (ПЕРИОД/ЗАПИСЕЙ),
+// строка «последних N из M» и карточки-отчёты — они сами панели (bg-elev),
+// без контейнера-обёртки: статус/время/автор + вердикт/бандл, ниже — вывод
+// модели. Fail показывают только лампочка и чип; клик открывает модалку.
 const props = defineProps({
   command: { type: Function, required: true },
   sid: { type: String, required: true }
@@ -89,7 +90,7 @@ defineExpose({ reload: load })
     <p v-if="loading" class="notice">{{ t('svc.ai.loading') }}</p>
     <p v-else-if="error" class="notice">{{ error }}</p>
     <p v-else-if="!rows.length" class="notice">{{ t('svc.ai.journalEmpty') }}</p>
-    <section v-else class="ai-feed__widget card">
+    <template v-else>
       <header class="ai-feed__header">
         <span class="ai-feed__count">{{ t('svc.jrn.latest', { shown: rows.length, total }) }}</span>
         <span v-if="periodLabel" class="ai-feed__range">{{ periodLabel }}</span>
@@ -97,27 +98,34 @@ defineExpose({ reload: load })
       <ol class="ai-feed__list">
         <li v-for="r in rows" :key="r.id" class="ai-feed__item" :class="{ 'is-fail': (r.verdicts?.fail || 0) > 0 }">
           <button type="button" class="ai-feed__row" @click="emit('open', r.id)">
-            <span class="ai-feed__dot" :class="(r.verdicts?.fail || 0) > 0 ? 'is-fail' : 'is-ok'" />
-            <span class="ai-feed__time" :title="exact(r.ts)">{{ ago(r.ts) }}</span>
-            <span class="ai-feed__device" :title="r.author">{{ r.author || '—' }}</span>
-            <span
-              v-if="(r.verdicts?.fail || 0) > 0"
-              class="ai-feed__count-v is-fail"
-              :title="JSON.stringify(r.verdicts)"
-            >fail {{ r.verdicts.fail }}/{{ totalVerdicts(r) }}</span>
-            <span v-else class="ai-feed__count-v">{{ t('svc.ai.rowOk', { n: r.verdicts?.ok || 0, t: totalVerdicts(r) }) }}</span>
-            <span class="ai-feed__spacer" />
-            <span v-if="r.summary" class="ai-feed__summary" :title="r.summary">{{ r.summary }}</span>
-            <span
-              v-if="r.hasBundle"
-              class="ai-feed__hash"
-              :title="t('svc.ai.bundleTip', { hash: r.bundleHash })"
-              >{{ (r.bundleHash || '').slice(0, 8) }}</span
-            >
-            <span v-else class="ai-feed__hash ai-feed__hash--none">{{ t('svc.ai.noBundle') }}</span>
+            <span class="ai-feed__card-top">
+              <span class="ai-feed__lead">
+                <span class="ai-feed__dot" :class="(r.verdicts?.fail || 0) > 0 ? 'is-fail' : 'is-ok'" />
+                <span class="ai-feed__time" :title="exact(r.ts)">{{ ago(r.ts) }}</span>
+                <span class="ai-feed__device" :title="r.author">
+                  <span class="ai-feed__avatar">{{ (r.author || '?').trim().charAt(0).toUpperCase() }}</span>
+                  <span class="ai-feed__device-name">{{ r.author || '—' }}</span>
+                </span>
+              </span>
+              <span class="ai-feed__bundle">
+                <span
+                  v-if="(r.verdicts?.fail || 0) > 0"
+                  class="ai-feed__verdict is-fail"
+                  :title="JSON.stringify(r.verdicts)"
+                >fail {{ r.verdicts.fail }}/{{ totalVerdicts(r) }}</span>
+                <span v-else class="ai-feed__verdict" :title="JSON.stringify(r.verdicts)">{{ t('svc.ai.rowOk', { n: r.verdicts?.ok || 0, t: totalVerdicts(r) }) }}</span>
+                <span
+                  v-if="r.hasBundle"
+                  class="ai-feed__hash"
+                  :title="t('svc.ai.bundleTip', { hash: r.bundleHash })"
+                >{{ (r.bundleHash || '').slice(0, 8) }}</span>
+                <span v-else class="ai-feed__hash ai-feed__hash--none">{{ t('svc.ai.noBundle') }}</span>
+              </span>
+            </span>
+            <span class="ai-feed__summary" :title="r.summary">{{ r.summary || '—' }}</span>
           </button>
         </li>
       </ol>
-    </section>
+    </template>
   </section>
 </template>

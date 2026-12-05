@@ -9,6 +9,7 @@
   gap: 4px;
 }
 .session-top-nav__item {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -29,6 +30,18 @@
 .session-top-nav__item.active {
   background: var(--accent-soft);
   color: var(--accent);
+}
+/* Подсветка активного раздела не только цветом: цветная полоса по нижней
+   кромке топбара даёт форму, различимую без восприятия цвета. */
+.session-top-nav__item.active::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: -10px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
 }
 .session-top-nav__item.disabled {
   opacity: 0.45;

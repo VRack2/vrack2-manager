@@ -1,4 +1,5 @@
-/* Кнопки управления сервисом: blue check, green start, red stop, yellow restart, gray clear. */
+/* Кнопки управления сервисом: мягкие тематические подложки, при наведении —
+   сплошной семантический цвет. Цвета берутся из токенов, без хардкода. */
 .svc-controls {
   display: flex;
   gap: 6px;
@@ -9,17 +10,14 @@
   position: relative;
   width: 32px;
   height: 32px;
-  border: none;
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   color: var(--accent-text);
-  transition: filter 0.15s, transform 0.05s;
-}
-.svc-controls__btn:hover:not(:disabled) {
-  filter: brightness(1.15);
+  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.05s;
 }
 .svc-controls__btn:active:not(:disabled) {
   transform: translateY(1px);
@@ -30,17 +28,40 @@
 }
 
 .svc-controls__btn--check {
-  background: var(--info);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.svc-controls__btn--check:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 .svc-controls__btn--start {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.svc-controls__btn--start:hover:not(:disabled) {
   background: var(--ok);
+  border-color: var(--ok);
+  color: var(--accent-text);
 }
 .svc-controls__btn--stop {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.svc-controls__btn--stop:hover:not(:disabled) {
   background: var(--danger);
+  border-color: var(--danger);
+  color: var(--accent-text);
 }
 .svc-controls__btn--restart {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.svc-controls__btn--restart:hover:not(:disabled) {
   background: var(--warn);
-  color: #1c1a12;
+  border-color: var(--warn);
+  color: var(--accent-text);
 }
 .svc-controls__btn--clear {
   width: auto;
@@ -48,6 +69,9 @@
   gap: 8px;
   background: var(--bg-active);
   color: var(--text-dim);
+}
+.svc-controls__btn--clear:hover:not(:disabled) {
+  color: var(--text);
 }
 
 .svc-controls__clear-text {

@@ -136,7 +136,11 @@ onMounted(load)
         <div class="card-main">
           <div class="card-info">
             <div class="name-row">
-              <span class="dot"></span>
+              <span
+                class="dot"
+                :class="{ ok: tests[conn.id]?.ok === true, err: tests[conn.id]?.ok === false }"
+                :title="tests[conn.id] ? tests[conn.id].message : ''"
+              ></span>
               <span class="name">{{ conn.name }}</span>
             </div>
             <div class="address">{{ conn.address }}</div>
@@ -199,40 +203,6 @@ onMounted(load)
   gap: 10px;
 }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
-  color: var(--text);
-  padding: 9px 14px;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.btn:hover {
-  background: var(--bg-hover);
-}
-
-.btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.btn.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #0b0d10;
-  font-weight: 600;
-}
-
-.btn.primary:hover {
-  filter: brightness(1.05);
-  background: var(--accent);
-}
-
 .plus {
   font-size: 17px;
   line-height: 1;
@@ -267,6 +237,12 @@ onMounted(load)
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 16px 18px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.card:hover {
+  border-color: var(--text-faint);
+  box-shadow: var(--shadow-sm);
 }
 
 .card-main {
@@ -289,6 +265,14 @@ onMounted(load)
   background: var(--text-faint);
 }
 
+.dot.ok {
+  background: var(--ok);
+}
+
+.dot.err {
+  background: var(--danger);
+}
+
 .name {
   font-size: 16px;
   font-weight: 600;
@@ -298,7 +282,7 @@ onMounted(load)
   margin-top: 4px;
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
   font-size: 13px;
-  color: var(--accent-2);
+  color: var(--text-dim);
 }
 
 .desc {
@@ -332,10 +316,14 @@ onMounted(load)
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text-dim);
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 15px;
   cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .icon-btn:hover {
@@ -344,8 +332,9 @@ onMounted(load)
 }
 
 .icon-btn.danger:hover {
-  color: var(--red);
-  border-color: var(--red);
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-soft);
 }
 
 .toast {

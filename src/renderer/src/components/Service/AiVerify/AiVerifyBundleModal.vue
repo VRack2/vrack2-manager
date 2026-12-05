@@ -28,13 +28,15 @@ const activeTab = computed(() => (tabIds.value.includes(active.value) ? active.v
 <template>
   <ModalBase width="860px" height="min(900px, 92vh)" :close-label="t('common.cancel')" @close="emit('close')">
     <template #nav>
-      <div v-if="tabIds.length" class="ai-tabs ai-tabs--fill">
+      <div v-if="tabIds.length" class="ai-tabs ai-tabs--fill" role="tablist">
         <button
           v-for="id in tabIds"
           :key="id"
           type="button"
+          role="tab"
           class="sess-nav__item"
           :class="{ active: activeTab === id }"
+          :aria-selected="activeTab === id"
           @click="active = id"
         >
           {{ t(LABELS[id]) }}

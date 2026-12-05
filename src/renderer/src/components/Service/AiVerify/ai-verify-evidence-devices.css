@@ -1,27 +1,213 @@
-/* AiVerifyEvidenceDevices — таблица устройств бандла. */
+/* AiVerifyEvidenceDevices — строки устройств бандла: панель на устройство,
+   shares свёрнуты в details. */
 
-.ai-evd__table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12.5px;
+.ai-evd {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
-.ai-evd__table th,
-.ai-evd__table td {
-  text-align: left;
-  padding: 5px 8px;
-  border-bottom: 1px solid var(--border);
+/* Секции карточки — полноширинные аккордеон-заголовки самой панели:
+   разделитель-бордер сверху, шеврон, 14px/600, контент без вложенных боксов. */
+.ai-evd__sect {
+  margin: 10px -12px -8px;
+  border-top: 1px solid var(--border);
 }
-.ai-evd__table th {
-  color: var(--text-dim);
+.ai-evd__sect + .ai-evd__sect {
+  margin-top: 0;
+}
+.ai-evd__sect summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1.3;
+  list-style: none;
+  user-select: none;
 }
-.ai-evd__table .is-run {
+.ai-evd__sect summary::-webkit-details-marker {
+  display: none;
+}
+.ai-evd__caret {
+  flex-shrink: 0;
+  color: var(--text-dim);
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: transform 0.15s ease;
+}
+.ai-evd__sect[open] summary .ai-evd__caret {
+  transform: rotate(0deg);
+}
+@media (hover: hover) {
+  .ai-evd__sect summary:hover {
+    background: var(--bg-hover);
+  }
+}
+.ai-evd__sect-body {
+  padding: 4px 14px 16px;
+}
+.ai-evd__sect-body .ai-dgraph__svg {
+  margin-top: 8px;
+}
+.ai-evd__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ai-evd__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+}
+.ai-evd__item.has-err {
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+}
+.ai-evd__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ai-evd__spacer {
+  flex: 1;
+}
+.ai-evd__dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.ai-evd__dot.is-run {
+  background: var(--ok);
+}
+.ai-evd__dot.is-stop {
+  background: var(--danger);
+}
+.ai-evd__id {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.ai-evd__type {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--text-dim);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-evd__state {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-hover);
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.ai-evd__state.is-run {
+  background: var(--ok-soft);
   color: var(--ok);
 }
-.ai-evd__table .is-stop {
+.ai-evd__state.is-stop {
+  background: var(--danger-soft);
   color: var(--danger);
 }
-.ai-evd__mono {
-  font-family: var(--mono, ui-monospace, monospace);
+.ai-evd__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.ai-evd__chip.is-warn {
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  color: var(--warn);
+}
+.ai-evd__chip.is-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+/* События устройства: тип + точное время, payload — JSON-дерево как есть,
+   формы событий у вендоров разные. */
+.ai-evd__event + .ai-evd__event {
+  margin-top: 14px;
+}
+.ai-evd__event-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ai-evd__ev-type {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.ai-evd__ev-type.is-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.ai-evd__ev-type.is-alert {
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  color: var(--warn);
+}
+.ai-evd__when {
+  font-family: var(--mono);
   font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.ai-evd__json {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-sunken);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text);
+  overflow-x: auto;
+  white-space: pre;
+}
+.ai-evd__kv {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 7px 20px;
+  margin: 12px 0 0;
+}
+.ai-evd__kv dt {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+.ai-evd__kv dd {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.ai-evd__meta {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--text-dim);
 }

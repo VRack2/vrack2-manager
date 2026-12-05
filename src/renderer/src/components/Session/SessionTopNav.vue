@@ -51,6 +51,7 @@ function go(section) {
           active: activeName === s.name,
           disabled: s.to === null && s.name !== 'structure'
         }"
+        :aria-current="activeName === s.name ? 'page' : undefined"
         :title="t(s.labelKey)"
         @click="go(s)"
       >

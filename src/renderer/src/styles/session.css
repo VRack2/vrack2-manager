@@ -196,9 +196,9 @@
 }
 
 .sess-nav__title {
-  font-size: 11px;
+  font-size: var(--label-size);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--label-tracking);
   color: var(--text-faint);
   padding: 0 8px 6px;
 }
@@ -276,9 +276,9 @@
 }
 .service-list__title {
   flex: 1;
-  font-size: 11px;
+  font-size: var(--label-size);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--label-tracking);
   color: var(--text-faint);
 }
 .service-list__power {

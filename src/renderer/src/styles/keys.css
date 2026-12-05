@@ -113,10 +113,10 @@
   border-bottom: 1px solid var(--border);
 }
 .key-detail__row dt {
-  font-size: 12px;
+  font-size: var(--label-size);
   color: var(--text-faint);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--label-tracking);
 }
 .key-detail__row dd {
   margin: 0;

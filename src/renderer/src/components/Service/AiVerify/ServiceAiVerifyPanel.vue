@@ -108,6 +108,12 @@ watch(() => props.sid, (sid) => {
 
     <AiVerifyBundleModal v-if="bundle" :bundle="bundle" @close="bundle = null" />
 
-    <AiVerifyReportModal v-if="checkId" :command="command" :report-id="checkId" @close="checkId = null" />
+    <AiVerifyReportModal
+      v-if="checkId"
+      :command="command"
+      :report-id="checkId"
+      :points="(state.spec && state.spec.points) || []"
+      @close="checkId = null"
+    />
   </div>
 </template>
