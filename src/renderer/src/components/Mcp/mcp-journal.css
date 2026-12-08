@@ -1,9 +1,6 @@
-/* McpJournal — журнал обращений к встроенному MCP-серверу. */
+/* McpJournal — журнал обращений к встроенному MCP-серверу; шелл карточки — класс .card. */
 
 .mcp-journal {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg-panel);
   overflow: hidden;
 }
 
@@ -120,13 +117,17 @@
 .mcp-journal__block pre {
   margin: 0;
   padding: 10px 12px;
-  background: #12141a;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   font-family: var(--mono);
   font-size: 12.5px;
   color: var(--text);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  /* Ответ может быть на экран и больше — блок скроллится сам, а не растягивает страницу. */
+  max-height: 320px;
+  overflow: auto;
 }
 
 .mcp-journal__empty {

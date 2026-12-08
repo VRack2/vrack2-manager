@@ -1,23 +1,9 @@
-/* AiVerifyEvidenceLogs — лента событий канал-лога бандла. */
+/* AiVerifyEvidenceLogs — лента событий бандла из общего DeviceEventItem:
+   строки разделены border, стили строки — в device-event-item.css. */
 
 .ai-evl {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font-size: 12px;
-}
-.ai-evl li {
-  display: flex;
-  gap: 10px;
-}
-.ai-evl__ts,
-.ai-evl__device {
-  font-family: var(--mono, ui-monospace, monospace);
-}
-.ai-evl__type {
-  color: var(--accent);
-  min-width: 90px;
+  border-top: 1px solid var(--border);
 }

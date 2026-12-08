@@ -195,12 +195,12 @@ describe('ConsolePanel (консоль сессии)', () => {
     await flushPromises()
     await w.find('.topbar__console').trigger('click')
     await w.find('.console__tab--events').trigger('click')
-    expect(w.findAll('.console-events .dev-event')).toHaveLength(2)
+    expect(w.findAll('.console-events .event-item')).toHaveLength(2)
     // Общий пул показывается newest-first (тот же EventsViewer, что и на вкладке устройства).
-    expect(w.find('.console-events .dev-event').text()).toContain('services.svc-b.devices.M9.error')
+    expect(w.find('.console-events .event-item').text()).toContain('services.svc-b.devices.M9.error')
     // Управление общее: «развернуть всё» раскрывает payload строк консоли.
     await w.findAll('.console-events .events-viewer__btn')[3].trigger('click') // plus
-    expect(w.find('.console-events .dev-event .dev-event__trace').exists()).toBe(true)
+    expect(w.find('.console-events .event-item .event-item__trace').exists()).toBe(true)
     // …а «удалить» чистит весь пул принятых событий стора.
     await w.findAll('.console-events .events-viewer__btn')[2].trigger('click') // clear
     await flushPromises()

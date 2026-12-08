@@ -4,7 +4,7 @@
 // перемешано вводом пользователя. Единственное событие, способное прийти в
 // полёте, — смена сервиса; коалесинг перезагрузок делает RefreshGate.
 import { computed, ref, watch } from 'vue'
-import { normalizeLog, normalizeStats, mergeLogs, filterJournal } from '../journal/journal-adapter.js'
+import { normalizeLog, normalizeStats } from '../journal/journal-adapter.js'
 import { PRESETS, LIMITS, pickInterval, BUCKET_FETCH_LIMIT } from '../journal/journal-presets.js'
 import { formatRange } from '../utils/format-time.js'
 import { RefreshGate } from './refresh-gate.js'
@@ -13,6 +13,9 @@ export function useServiceLog({ sid, command, devices = computed(() => []) }) {
   const preset = ref('7d')
   const limit = ref(50)
   const device = ref('')
+  // «Сырые» строки: сервер отдаёт несхлопнутые события с trace вместо групп
+  // повторов (serviceLog raw=true).
+  const raw = ref(false)
   // Выбор в легенде таймлайна — он же фильтр строк журнала.
   const typeFilter = ref([])
   // История brush-зума: каждый уровень — выбранное рамкой окно { t, e };
@@ -56,9 +59,9 @@ export function useServiceLog({ sid, command, devices = computed(() => []) }) {
   const rootLabel = computed(() => presetOf().value)
 
   /**
-   * Загрузка журнала с серверным фильтром по выбранным типам (до limit):
-   * API принимает один тип за вызов, поэтому несколько типов запрашиваются
-   * параллельно и сливаются (см. mergeLogs).
+   * Загрузка журнала одним запросом: сервер фильтрует по набору типов (types),
+   * окну и устройству и возвращает единый хронологический поток последних
+   * limit строк — клиентское слияние и дос-фильтрация не нужны.
    */
   // command — обёртка приложения: отвечает {ok, data|error}; приводим к данным.
   const unwrap = (res) => {
@@ -73,15 +76,12 @@ export function useServiceLog({ sid, command, devices = computed(() => []) }) {
       // Окно zoom сужается brush'ем — выбираем более широкую выборку.
       limit: jw ? Math.max(userLimit(), BUCKET_FETCH_LIMIT) : userLimit(),
       device: device.value,
-      since: jw ? jw.t : sinceOf()
+      since: jw ? jw.t : sinceOf(),
+      types: [...typeFilter.value]
     }
     if (jw) base.until = jw.e
-    const types = typeFilter.value
-    if (types.length === 0) return command('serviceLog', base).then(unwrap)
-    if (types.length === 1) return command('serviceLog', { ...base, type: types[0] }).then(unwrap)
-    return Promise.all(types.map((ty) => command('serviceLog', { ...base, type: ty }).then(unwrap))).then(
-      (results) => mergeLogs(results, base.limit)
-    )
+    if (raw.value) base.raw = true
+    return command('serviceLog', base).then(unwrap)
   }
 
   const refresh = async () => {
@@ -105,11 +105,7 @@ export function useServiceLog({ sid, command, devices = computed(() => []) }) {
           fetchLog(id)
         ])
         stats.value = normalizeStats(unwrap(statsRaw))
-        const jRaw = filterJournal(normalizeLog(unwrap(logRaw)), {
-          window: journalWindow.value,
-          device: device.value,
-          limit: userLimit()
-        })
+        const jRaw = normalizeLog(unwrap(logRaw))
         // Всегда используем total из stats (точный для периода): total серверного
         // serviceLog — это счётчик за всё время.
         jRaw.total = stats.value.total
@@ -144,6 +140,9 @@ export function useServiceLog({ sid, command, devices = computed(() => []) }) {
     zoomStack.value = []
     refresh()
   }
+  // Сырой режим относится только к строкам журнала — статистика не меняется,
+  // но запрос строк нужно переписать.
+  const onRawChange = () => refresh()
   // Легенда фильтрует журнал: перезагружаем, чтобы в журнале был полный набор
   // строк выбранных типов. Повторный фильтр загруженной пачки неверен: например,
   // «Notify 28» покажет лишь те notify, что попали в последние 50 строк.
@@ -172,6 +171,7 @@ export function useServiceLog({ sid, command, devices = computed(() => []) }) {
     preset,
     limit,
     device,
+    raw,
     devices: sortedDevices,
     typeFilter,
     zoomStack,
@@ -186,6 +186,7 @@ export function useServiceLog({ sid, command, devices = computed(() => []) }) {
     onBrush,
     onZoomReset,
     onBreadcrumbClick,
-    onPresetChange
+    onPresetChange,
+    onRawChange
   }
 }

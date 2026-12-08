@@ -6,9 +6,6 @@
 // Принимаются оба формата (плоские `start/end` бакеты и `t/e`, массив `entries`
 // и `{rows}`), поэтому виджеты не зависят от формата передачи.
 
-/** Идентичность строки журнала: дедупликация при слиянии и состояние раскрытия. */
-export const entryKey = (e) => `${e.t}|${e.l}|${e.device}|${e.type}|${e.port ?? ''}`
-
 /** Строки ответа `serviceLog` в обоих форматах передачи. */
 export const logRows = (raw) => {
   const entries = (raw || {}).entries
@@ -66,36 +63,3 @@ export const normalizeLog = (raw) => {
   }
 }
 
-/**
- * Слияние параллельных ответов `serviceLog` по типам (API принимает один тип
- * за вызов): дедупликация по идентичности строк, сортировка по возрастанию
- * и сохранение первых `limit` строк.
- */
-export const mergeLogs = (results, limit) => {
-  const seen = new Map()
-  for (const r of results) {
-    for (const e of logRows(r)) seen.set(entryKey(e), e)
-  }
-  const merged = [...seen.values()].sort((a, b) => a.t - b.t || a.l - b.l)
-  return { ...(results[0] || {}), entries: merged.slice(0, limit) }
-}
-
-/**
- * Клиентское сужение журнала: серверный `serviceLog` не всегда фильтрует по
- * абсолютному окну [t, e) и по устройству, поэтому фильтр применяется здесь,
- * сохраняются последние `limit` строк.
- */
-export const filterJournal = (jRaw, { window: jw = null, device = '', limit = 50 } = {}) => {
-  if (!jRaw.entries.rows.length) return jRaw
-  const rows = jRaw.entries.rows
-    .filter((e) => {
-      if (jw && (e.t < jw.t || e.t >= jw.e)) return false
-      if (device && e.device !== device) return false
-      return true
-    })
-    .slice(-limit)
-  return {
-    ...jRaw,
-    entries: { ...jRaw.entries, rows, count: rows.length }
-  }
-}

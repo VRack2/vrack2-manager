@@ -26,7 +26,7 @@ const stateLabel = computed(() => {
 </script>
 
 <template>
-  <section class="mcp-status" :class="stateClass">
+  <section class="mcp-status card" :class="stateClass">
     <div class="mcp-status__main">
       <span class="mcp-status__dot"></span>
       <div class="mcp-status__text">

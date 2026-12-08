@@ -19,7 +19,7 @@ function toggle(id) {
 </script>
 
 <template>
-  <section class="mcp-journal">
+  <section class="mcp-journal card">
     <header class="mcp-journal__bar">
       <span class="mcp-journal__title">{{ t('mcp.journal') }}</span>
       <span class="mcp-journal__count">{{ entries.length }}</span>

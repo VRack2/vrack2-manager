@@ -1,12 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  normalizeStats,
-  normalizeLog,
-  mergeLogs,
-  filterJournal,
-  entryKey,
-  logRows
-} from './journal-adapter.js'
+import { normalizeStats, normalizeLog, logRows } from './journal-adapter.js'
 
 describe('normalizeStats', () => {
   it('accepts t/e bucket shape', () => {
@@ -99,56 +92,3 @@ describe('normalizeLog / logRows', () => {
   })
 })
 
-describe('entryKey', () => {
-  it('includes port and separates distinct events', () => {
-    expect(entryKey({ t: 1, l: 2, device: 'A', type: 'port', port: 5 })).toBe(
-      entryKey({ t: 1, l: 2, device: 'A', type: 'port', port: 5 })
-    )
-    expect(entryKey({ t: 1, l: 2, device: 'A', type: 'port', port: 5 })).not.toBe(
-      entryKey({ t: 1, l: 2, device: 'A', type: 'port', port: 6 })
-    )
-  })
-})
-
-describe('mergeLogs', () => {
-  it('deduplicates, sorts ascending and cuts to limit', () => {
-    const a = { entries: [{ t: 2, device: 'A', type: 'port' }, { t: 3, device: 'A', type: 'port' }] }
-    const b = { entries: [{ t: 1, device: 'A', type: 'error' }, { t: 2, device: 'A', type: 'port' }] }
-    const m = mergeLogs([a, b], 2)
-    expect(m.enabled).toBeUndefined()
-    expect(m.entries.map((e) => e.t)).toEqual([1, 2])
-  })
-})
-
-describe('filterJournal', () => {
-  const raw = normalizeLog({
-    enabled: true,
-    entries: [
-      { t: 100, device: 'A', type: 'port', value: 1 },
-      { t: 200, device: 'B', type: 'port', value: 2 },
-      { t: 300, device: 'A', type: 'error', value: 3 }
-    ],
-    total: 99
-  })
-
-  it('narrows to the bucket window', () => {
-    const j = filterJournal(raw, { window: { t: 150, e: 250 } })
-    expect(j.entries.rows.map((e) => e.t)).toEqual([200])
-    expect(j.entries.count).toBe(1)
-  })
-
-  it('filters by device', () => {
-    const j = filterJournal(raw, { device: 'A' })
-    expect(j.entries.rows.map((e) => e.t)).toEqual([100, 300])
-  })
-
-  it('keeps the newest rows within the limit', () => {
-    const j = filterJournal(raw, { limit: 2 })
-    expect(j.entries.rows.map((e) => e.t)).toEqual([200, 300])
-  })
-
-  it('passes through empty journals', () => {
-    const empty = normalizeLog({ entries: [] })
-    expect(filterJournal(empty, { window: { t: 0, e: 1 } }).entries.rows).toEqual([])
-  })
-})

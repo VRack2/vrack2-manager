@@ -1,6 +1,6 @@
 <script setup>
 import { useI18n } from '../../../../composables/useI18n.js'
-import JsonValueNode from './JsonValueNode.vue'
+import JsonValueNode from '../../../Events/JsonValueNode.vue'
 import './device-data-card.css'
 
 // Карточка «Данные»: shares с render-канала устройства (JSON-дерево).

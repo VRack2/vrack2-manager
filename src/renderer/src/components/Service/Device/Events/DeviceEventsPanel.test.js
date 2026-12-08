@@ -73,14 +73,14 @@ describe('DeviceEventsPanel (вкладка «События & Данные»)',
     emit('deviceEvent', { service: 'svc-a', device: 'Counter1', target: 'terminal', message: 'old', trace: { a: 1 }, timestamp: 1 })
     emit('deviceEvent', { service: 'svc-a', device: 'Counter1', target: 'alert', message: 'new', trace: { b: 2 }, timestamp: 2 })
     await flushPromises()
-    const items = w.findAll('.dev-event')
+    const items = w.findAll('.event-item')
     expect(items).toHaveLength(2)
     expect(items[0].text()).toContain('alert')
     expect(items[0].text()).toContain('new')
     expect(items[0].text()).toContain('services.svc-a.devices.Counter1.alert')
-    expect(items[0].find('.dev-event__trace').exists()).toBe(false)
-    await items[0].find('.dev-event__head').trigger('click')
-    expect(items[0].find('.dev-event__trace').text()).toContain('b')
+    expect(items[0].find('.event-item__trace').exists()).toBe(false)
+    await items[0].find('.event-item__head').trigger('click')
+    expect(items[0].find('.event-item__trace').text()).toContain('b')
     w.unmount()
   })
 
@@ -90,9 +90,9 @@ describe('DeviceEventsPanel (вкладка «События & Данные»)',
     await cards.findAll('.events-viewer__btn')[3].trigger('click') // plus (expand all)
     emit('deviceEvent', { service: 'svc-a', device: 'Counter1', target: 'terminal', message: 'later', trace: { z: 9 }, timestamp: 1 })
     await flushPromises()
-    const first = w.findAll('.dev-event')[0]
-    expect(first.find('.dev-event__trace').exists()).toBe(true)
-    expect(first.find('.dev-event__trace').text()).toContain('z')
+    const first = w.findAll('.event-item')[0]
+    expect(first.find('.event-item__trace').exists()).toBe(true)
+    expect(first.find('.event-item__trace').text()).toContain('z')
     w.unmount()
   })
 
@@ -115,20 +115,20 @@ describe('DeviceEventsPanel (вкладка «События & Данные»)',
     const cards = w.find('.events-viewer')
     emit('deviceEvent', { service: 'svc-a', device: 'Counter1', target: 'event', message: 'first', timestamp: 1 })
     await flushPromises()
-    expect(w.findAll('.dev-event')).toHaveLength(1)
+    expect(w.findAll('.event-item')).toHaveLength(1)
 
     await cards.findAll('.events-viewer__btn')[1].trigger('click') // pause
     emit('deviceEvent', { service: 'svc-a', device: 'Counter1', target: 'event', message: 'second', timestamp: 2 })
     await flushPromises()
-    expect(w.findAll('.dev-event')).toHaveLength(1)
+    expect(w.findAll('.event-item')).toHaveLength(1)
 
     await cards.findAll('.events-viewer__btn')[0].trigger('click') // play
     await flushPromises()
-    expect(w.findAll('.dev-event')).toHaveLength(2)
+    expect(w.findAll('.event-item')).toHaveLength(2)
 
     await cards.findAll('.events-viewer__btn')[2].trigger('click') // clear
     await flushPromises()
-    expect(w.findAll('.dev-event')).toHaveLength(0)
+    expect(w.findAll('.event-item')).toHaveLength(0)
     w.unmount()
   })
 })

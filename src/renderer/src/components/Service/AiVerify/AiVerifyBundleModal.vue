@@ -8,7 +8,8 @@ import './ai-verify-tabs.css'
 
 // Модалка живого бандла из aiVerify: таббар в nav-зоне, тело — AiVerifyBundleView.
 const props = defineProps({
-  bundle: { type: Object, required: true }
+  bundle: { type: Object, required: true },
+  sid: { type: String, default: '' }
 })
 const emit = defineEmits(['close'])
 
@@ -43,6 +44,6 @@ const activeTab = computed(() => (tabIds.value.includes(active.value) ? active.v
         </button>
       </div>
     </template>
-    <AiVerifyBundleView :bundle="bundle" :active-tab="activeTab" />
+    <AiVerifyBundleView :bundle="bundle" :sid="sid" :active-tab="activeTab" />
   </ModalBase>
 </template>

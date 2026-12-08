@@ -47,6 +47,13 @@
 .svc-jrn__field:focus-within {
   border-color: var(--accent);
 }
+.svc-jrn__field--checkbox {
+  cursor: pointer;
+}
+.svc-jrn__field--checkbox input {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
 .svc-jrn__field-label {
   font-size: var(--label-size);
   color: var(--text-dim);

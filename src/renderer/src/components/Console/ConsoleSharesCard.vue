@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import JsonValueNode from '../Service/Device/Events/JsonValueNode.vue'
+import JsonValueNode from '../Events/JsonValueNode.vue'
 import ServicePath from '../ServicePath.vue'
 import './console-shares-card.css'
 

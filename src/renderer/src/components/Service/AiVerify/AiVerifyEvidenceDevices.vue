@@ -2,19 +2,20 @@
 import { computed } from 'vue'
 import { useI18n } from '../../../composables/useI18n.js'
 import Icon from '../../Icon.vue'
-import { fmtDate, fmtClock } from '../../../utils/format-time.js'
-import { JsonHighlighter } from '../../../utils/json-highlight.js'
+import { fmtClock } from '../../../utils/format-time.js'
+import EventItem from '../../Events/EventItem.vue'
 import AiVerifyDeviceGraph from './AiVerifyDeviceGraph.vue'
 import './ai-verify-evidence-devices.css'
 
 // Строки устройств из бандла улик: состояние, счётчики, и три сворачиваемых
-// раздела панели: события (последние lastAlert/lastError как JSON-дерево —
-// формы разнородные, их не выдумываем), схема связей из structure и shares.
-// structure опционален: в модалке отчёта есть, в представлении бандла мета
-// показана своим футером.
+// раздела панели: события (lastAlert/lastError общим виджетом EventItem —
+// тот же путь-заголовок и JsonValueNode, что в ленте устройства), схема связей
+// из structure и shares. structure опционален: в модалке отчёта есть, в
+// представлении бандла мета показана своим футером.
 const props = defineProps({
   devices: { type: Array, required: true },
-  structure: { type: Object, default: null }
+  structure: { type: Object, default: null },
+  sid: { type: String, default: '' }
 })
 
 const { t } = useI18n()
@@ -33,17 +34,33 @@ function running(d) {
   return RUNNING.includes(d.state)
 }
 
-const highlighter = new JsonHighlighter()
-
 function eventsOf(d) {
   const out = []
-  if (d.lastAlert) out.push({ type: 'alert', at: (d.lastAlert && d.lastAlert.at) || null, obj: d.lastAlert })
-  if (d.lastError) out.push({ type: 'error', at: (d.lastError && d.lastError.at) || null, obj: d.lastError })
+  if (d.lastAlert) out.push(eventFrom(d.lastAlert, 'alert', d))
+  if (d.lastError) out.push(eventFrom(d.lastError, 'error', d))
   return out
 }
 
-function jsonHtml(ev) {
-  return highlighter.html(ev.obj)
+// lastAlert/lastError в общий контракт ленты: сообщение берём из data (у
+// платформы data — строка или объект с message), при раскрытии показываем
+// полезную нагрузку — trace (стек), а если его нет — data.
+function eventFrom(obj, type, d) {
+  const raw = obj && obj.data
+  const msg =
+    (typeof raw === 'string' && raw) ||
+    (raw && typeof raw.message === 'string' && raw.message) ||
+    (obj && typeof obj.message === 'string' && obj.message) ||
+    ''
+  return {
+    event: {
+      id: null,
+      target: type,
+      message: msg,
+      trace: (obj && (obj.trace ?? raw)) ?? null,
+      timestamp: Number(obj && obj.at) || 0
+    },
+    device: d.id
+  }
 }
 
 const HIDDEN = new Set(['lastUsage', 'lastAuth'])
@@ -62,10 +79,6 @@ function shareEntries(shares) {
     } else out.push([k, v])
   }
   return out
-}
-
-function exact(ts) {
-  return `${fmtDate(Number(ts))} ${fmtClock(Number(ts) || 0)}`
 }
 
 function fmtBytes(n) {
@@ -107,13 +120,15 @@ function fmtVal(key, v) {
             <span>{{ t('svc.ai.dev.events') }}</span>
           </summary>
           <div class="ai-evd__sect-body">
-            <div v-for="ev in eventsOf(d)" :key="ev.type" class="ai-evd__event">
-              <div class="ai-evd__event-head">
-                <span class="ai-evd__ev-type" :class="'is-' + ev.type">{{ ev.type }}</span>
-                <span v-if="ev.at" class="ai-evd__when">{{ exact(ev.at) }}</span>
-              </div>
-              <pre class="ai-evd__json" v-html="jsonHtml(ev)"></pre>
-            </div>
+            <ul class="ai-evd__events">
+              <EventItem
+                v-for="ev in eventsOf(d)"
+                :key="ev.event.target"
+                :event="ev.event"
+                :service="sid"
+                :device="ev.device"
+              />
+            </ul>
           </div>
         </details>
         <details v-if="structure" class="ai-evd__sect">

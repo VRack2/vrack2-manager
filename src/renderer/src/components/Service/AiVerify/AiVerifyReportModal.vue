@@ -20,6 +20,7 @@ import './ai-verify-report-modal.css'
 const props = defineProps({
   command: { type: Function, required: true },
   reportId: { type: String, required: true },
+  sid: { type: String, default: '' },
   points: { type: Array, default: () => [] }
 })
 const emit = defineEmits(['close'])
@@ -119,10 +120,11 @@ const warnings = computed(() => {
       <AiVerifyEvidenceDevices
         v-else-if="activeTab === 'devices'"
         :devices="devices"
+        :sid="sid"
         :structure="bundle && bundle.structure"
       />
       <AiVerifyEvidenceMetrics v-else-if="activeTab === 'metrics'" :metrics="metrics" :period="report.window" />
-      <AiVerifyEvidenceLogs v-else-if="activeTab === 'logs'" :logs="logs" />
+      <AiVerifyEvidenceLogs v-else-if="activeTab === 'logs'" :logs="logs" :sid="sid" />
     </div>
   </ModalBase>
 </template>

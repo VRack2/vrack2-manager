@@ -106,12 +106,13 @@ watch(() => props.sid, (sid) => {
     <AiVerifySpecCard v-if="tab === 'spec' && state.spec" :spec="state.spec" />
     <p v-else-if="tab === 'spec' && !loading" class="notice">{{ state.specError || t('svc.ai.noData') }}</p>
 
-    <AiVerifyBundleModal v-if="bundle" :bundle="bundle" @close="bundle = null" />
+    <AiVerifyBundleModal v-if="bundle" :bundle="bundle" :sid="sid" @close="bundle = null" />
 
     <AiVerifyReportModal
       v-if="checkId"
       :command="command"
       :report-id="checkId"
+      :sid="sid"
       :points="(state.spec && state.spec.points) || []"
       @close="checkId = null"
     />

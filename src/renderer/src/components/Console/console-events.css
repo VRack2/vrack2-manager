@@ -6,15 +6,15 @@
 
 /* Узкая колонка консоли: путь с #id и временем занимают первую строку,
    сообщение — всю вторую, а не сжимаются в столбик букв. */
-.console-events .events-viewer__list .dev-event__head {
+.console-events .events-viewer__list .event-item__head {
   flex-wrap: wrap;
 }
 
-.console-events .events-viewer__list .dev-event__message {
+.console-events .events-viewer__list .event-item__message {
   flex-basis: 100%;
   order: 3;
 }
 
-.console-events .events-viewer__list .dev-event__meta {
+.console-events .events-viewer__list .event-item__meta {
   order: 2;
 }

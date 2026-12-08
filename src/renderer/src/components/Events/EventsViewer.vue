@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from '../../composables/useI18n.js'
 import Icon from '../Icon.vue'
-import DeviceEventItem from '../Service/Device/Events/DeviceEventItem.vue'
+import EventItem from './EventItem.vue'
 import './events-viewer.css'
 
 // Общая лента событий с панелью управления: воспроизведение/пауза/очистка,
@@ -118,7 +118,7 @@ function toggleCollapse() {
     <div class="events-viewer__stripe" :class="{ receiving: playing }" aria-hidden="true"></div>
 
     <ul class="events-viewer__list">
-      <DeviceEventItem
+      <EventItem
         v-for="e in visible"
         :key="e.id"
         :event="e"

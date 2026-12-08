@@ -49,6 +49,10 @@ const sl = reactive(useServiceLog({ sid: () => props.sid, command: props.command
           <option v-for="d in sl.devices" :key="d" :value="d">{{ d }}</option>
         </select>
       </label>
+      <label class="svc-jrn__field svc-jrn__field--checkbox" :title="t('svc.jrn.rawTip')">
+        <input type="checkbox" v-model="sl.raw" :disabled="sl.loading" @change="sl.onRawChange" />
+        <span class="svc-jrn__field-label">{{ t('svc.jrn.raw') }}</span>
+      </label>
       <span v-if="sl.zoomStack.length" class="svc-jrn__bucket-chip">
         {{ sl.formatRange(sl.zoomStack[sl.zoomStack.length - 1].t, sl.zoomStack[sl.zoomStack.length - 1].e) }}
         <button
@@ -83,7 +87,7 @@ const sl = reactive(useServiceLog({ sid: () => props.sid, command: props.command
           @brush="sl.onBrush"
           @zoom-reset="sl.onZoomReset"
         />
-        <JournalTable v-if="sl.journal.entries.rows.length" :log="sl.journal" :types="sl.typeFilter" />
+        <JournalTable v-if="sl.journal.entries.rows.length" :log="sl.journal" :sid="sid" :types="sl.typeFilter" />
         <div v-else class="svc-jrn__notice">{{ t('svc.jrn.empty') }}</div>
       </template>
     </div>

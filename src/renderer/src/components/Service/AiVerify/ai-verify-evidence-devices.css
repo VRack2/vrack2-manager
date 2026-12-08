@@ -143,49 +143,13 @@
   background: var(--danger-soft);
   color: var(--danger);
 }
-/* События устройства: тип + точное время, payload — JSON-дерево как есть,
-   формы событий у вендоров разные. */
-.ai-evd__event + .ai-evd__event {
-  margin-top: 14px;
-}
-.ai-evd__event-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.ai-evd__ev-type {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 9px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.ai-evd__ev-type.is-error {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-.ai-evd__ev-type.is-alert {
-  background: color-mix(in srgb, var(--warn) 12%, transparent);
-  color: var(--warn);
-}
-.ai-evd__when {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--text-dim);
-  white-space: nowrap;
-}
-.ai-evd__json {
-  margin: 8px 0 0;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-sunken);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: var(--text);
-  overflow-x: auto;
-  white-space: pre;
+/* События устройства — общий EventItem (путь, сообщение, JsonValueNode),
+   строки разделены border — как в ленте «События & Данные». Паддинги не
+   переопределяем: виджет сам отводит текст от цветной полоски канала. */
+.ai-evd__events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 .ai-evd__kv {
   display: grid;

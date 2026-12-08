@@ -12,6 +12,7 @@ import './ai-verify-bundle-view.css'
 // о бюджете, auto-вердикты и панель активной секции (табы — у модалки).
 const props = defineProps({
   bundle: { type: Object, required: true },
+  sid: { type: String, default: '' },
   activeTab: { type: String, default: '' }
 })
 
@@ -47,8 +48,8 @@ const specErrors = computed(() => (Array.isArray(props.bundle.specErrors) ? prop
     <AiVerifyAutoVerdicts v-if="autoVerdicts.length" :verdicts="autoVerdicts" />
 
     <AiVerifyEvidenceMetrics v-if="activeTab === 'metrics'" :metrics="bundle.metrics || {}" :period="bundle.window" />
-    <AiVerifyEvidenceDevices v-else-if="activeTab === 'devices'" :devices="devices" />
-    <AiVerifyEvidenceLogs v-else-if="activeTab === 'logs'" :logs="logs" />
+    <AiVerifyEvidenceDevices v-else-if="activeTab === 'devices'" :devices="devices" :sid="sid" />
+    <AiVerifyEvidenceLogs v-else-if="activeTab === 'logs'" :logs="logs" :sid="sid" />
     <p v-else class="notice">{{ t('svc.ai.noData') }}</p>
   </div>
 </template>

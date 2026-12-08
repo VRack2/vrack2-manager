@@ -1,6 +1,5 @@
-/* AiVerifyVerdictList — вердикты по точкам спеки. Иерархия: имя точки —
-   первичный текст, обоснование — тело, severity/tier/хеш — мета, claim —
-   контекст. Не разобравшиеся точки — приглушённая группа без тела. */
+/* AiVerifyVerdictList — карточки вердиктов: акцент вердикта слева, иконка,
+   имя первичным текстом, мета строкой, claim цитатой, обоснование блоком. */
 
 .ai-vl {
   list-style: none;
@@ -8,143 +7,209 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 .ai-vl__item {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
+  align-items: flex-start;
+  gap: 14px;
   background: var(--bg-elev);
   border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
 }
-.ai-vl__item.is-skipped {
-  background: var(--bg-sunken);
-  border-color: transparent;
-  padding: 8px 14px;
+.ai-vl__item::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--text-faint);
+}
+.ai-vl__item.is-fail::before {
+  background: var(--danger);
+}
+.ai-vl__item.is-ok::before {
+  background: var(--ok);
+}
+.ai-vl__item.is-inconclusive::before,
+.ai-vl__item.is-no-data::before {
+  background: var(--warn);
+}
+.ai-vl__icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 16px 0 0 18px;
+  border-radius: 10px;
+  background: var(--bg-hover);
+  color: var(--text-dim);
+}
+.ai-vl__icon.is-fail {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.ai-vl__icon.is-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.ai-vl__icon.is-inconclusive,
+.ai-vl__icon.is-no-data {
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  color: var(--warn);
+}
+.ai-vl__main {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px 14px 0;
 }
 .ai-vl__head {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  min-width: 0;
 }
 .ai-vl__spacer {
   flex: 1;
 }
-.ai-vl__verdict {
-  flex-shrink: 0;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--bg-hover);
-  color: var(--text-dim);
-  white-space: nowrap;
-}
-.ai-vl__verdict.is-ok {
-  background: var(--ok-soft);
-  color: var(--ok);
-}
-.ai-vl__verdict.is-fail {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-.ai-vl__verdict.is-inconclusive,
-.ai-vl__verdict.is-no-data {
-  background: color-mix(in srgb, var(--warn) 12%, transparent);
-  color: var(--warn);
-}
-.ai-vl__verdict.is-skipped {
-  background: var(--bg-hover);
-  color: var(--text-dim);
-}
 .ai-vl__point {
   font-family: var(--mono);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--text);
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.ai-vl__item.is-skipped .ai-vl__point {
-  font-size: 14px;
-  color: var(--text-dim);
-}
-.ai-vl__sev,
-.ai-vl__tier,
-.ai-vl__hash {
+.ai-vl__verdict {
   flex-shrink: 0;
-  font-size: 11.5px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  white-space: nowrap;
-  background: var(--bg-hover);
-  color: var(--text-dim);
-}
-.ai-vl__sev.is-critical,
-.ai-vl__sev.is-high {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-.ai-vl__sev.is-medium {
-  background: color-mix(in srgb, var(--warn) 12%, transparent);
-  color: var(--warn);
-}
-.ai-vl__item.is-skipped .ai-vl__sev {
-  background: var(--bg-hover);
-  color: var(--text-dim);
-}
-.ai-vl__tier {
-  font-family: var(--mono);
-  color: var(--text-faint);
-}
-.ai-vl__hash {
-  font-family: var(--mono);
-}
-.ai-vl__hash--none {
-  background: none;
-  padding: 2px 0;
-  font-family: var(--font);
-  color: var(--text-faint);
-}
-.ai-vl__label {
-  margin: 12px 0 3px;
-  font-size: var(--label-size);
-  font-weight: 600;
-  letter-spacing: var(--label-tracking);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-dim);
+  white-space: nowrap;
 }
-.ai-vl__item.is-skipped .ai-vl__label {
-  margin: 7px 0 2px;
+.ai-vl__verdict.is-fail {
+  color: var(--danger);
+}
+.ai-vl__verdict.is-ok {
+  color: var(--ok);
+}
+.ai-vl__verdict.is-inconclusive,
+.ai-vl__verdict.is-no-data {
+  color: var(--warn);
+}
+.ai-vl__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+.ai-vl__meta-sep {
   color: var(--text-faint);
 }
+.ai-vl__sev-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.ai-vl__sev-dot.is-critical,
+.ai-vl__sev-dot.is-high {
+  background: var(--danger);
+}
+.ai-vl__sev-dot.is-medium {
+  background: var(--warn);
+}
+.ai-vl__sev-dot.is-low,
+.ai-vl__sev-dot.is-quiet {
+  background: var(--text-faint);
+}
+.ai-vl__sev-word.is-critical,
+.ai-vl__sev-word.is-high {
+  color: var(--danger);
+  font-weight: 600;
+}
+.ai-vl__sev-word.is-medium {
+  color: var(--warn);
+  font-weight: 600;
+}
+.ai-vl__hash {
+  font-family: var(--mono);
+}
 .ai-vl__claim {
-  margin: 0;
+  margin: 12px 0 0;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid color-mix(in srgb, var(--text-faint) 45%, transparent);
   font-size: 13.5px;
   line-height: 1.5;
   color: var(--text-dim);
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
-.ai-vl__item.is-skipped .ai-vl__claim {
-  font-size: 12.5px;
-  color: var(--text-faint);
+.ai-vl__reason-block {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.ai-vl__label {
+  margin: 0 0 4px;
+  font-size: var(--label-size);
+  font-weight: 600;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--text-dim);
 }
 .ai-vl__reason {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 14.5px;
+  line-height: 1.55;
   color: var(--text);
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
-.ai-vl__item.is-skipped .ai-vl__reason {
-  font-size: 13px;
-  color: var(--text-dim);
-}
 .ai-vl__note {
   color: var(--text-dim);
+}
+
+/* Пропущенные — одна приглушённая группа без карточек. */
+.ai-vl__quiet {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--bg-sunken);
+}
+.ai-vl__quiet-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--label-size);
+  font-weight: 600;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.ai-vl__quiet-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 10px;
+}
+.ai-vl__quiet-point {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  color: var(--text-dim);
+}
+.ai-vl__quiet-reason {
+  flex: 1;
+  min-width: 200px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-faint);
+  overflow-wrap: anywhere;
 }

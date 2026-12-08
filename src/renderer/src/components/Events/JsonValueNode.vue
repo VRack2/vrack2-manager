@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import JsonValueNode from './JsonValueNode.vue'
-import { useI18n } from '../../../../composables/useI18n.js'
+import { useI18n } from '../../composables/useI18n.js'
 import './json-value-node.css'
 
 // Узел JSON-дерева (карточка «Данные»): объекты/массивы раскрываются

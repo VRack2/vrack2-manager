@@ -202,7 +202,7 @@ impl McpServer {
             {
                 "name": "command_execute",
                 "title": "Platform command execute",
-                "description": "Execute a platform command on the current V2 Manager session by name with its parameters. Command names — from commands_list or from the return of serviceCommandsList {service}. Service submaster commands require the \"service\" parameter (the service must be running). The platform Master validates the parameters and enforces the access level of the current key.",
+                "description": "Execute a platform command on the current V2 Manager session by name with its parameters. Command names — from commands_list or from the return of serviceCommandsList {service}. Service submaster commands require the \"service\" parameter (the service must be running), e.g. {\"name\": \"serviceCommandsList\", \"data\": {\"service\": \"myService\"}}. The platform Master validates the parameters and enforces the access level of the current key.",
                 "inputSchema": {
                     "type": "object",
                     "properties": {

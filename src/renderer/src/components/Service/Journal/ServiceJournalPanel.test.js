@@ -75,9 +75,21 @@ describe('ServiceJournalPanel', () => {
     expect(w.find('.tl-title-name').text()).toBe('1d — бакеты')
     expect(w.findAll('.tl-col')).toHaveLength(2)
     expect(w.find('.jrn-count').text()).toBe('последних 2 из 12')
-    expect(w.findAll('.jrn-item')).toHaveLength(2)
-    // Payload скрыт в строке — раскрывается только по клику.
-    expect(w.find('.jrn-list').text()).not.toContain('open')
+    expect(w.findAll('.jrn-list .event-item')).toHaveLength(2)
+    // Payload скрыт в строке — дерево раскрывается только по клику.
+    expect(w.findAll('.jrn-list .event-item__trace')).toHaveLength(0)
+  })
+
+  it('raw toggle re-queries the log with raw=true', async () => {
+    const session = makeSession()
+    const w = mountPanel(session)
+    await flushPromises()
+    const box = w.find('.svc-jrn__field--checkbox input')
+    await box.setValue(true)
+    await box.trigger('change')
+    await flushPromises()
+    const logCall = session.command.mock.calls.filter((c) => c[0] === 'serviceLog').at(-1)
+    expect(logCall[1]).toEqual(expect.objectContaining({ raw: true }))
   })
 
   it('device filter select lists service devices and re-queries on change', async () => {
@@ -151,32 +163,34 @@ describe('ServiceJournalPanel', () => {
     expect(statsCall[1].interval).toBe('1d')
   })
 
-  it('legend type selection re-queries the log with the server type filter', async () => {
+  it('legend type selection re-queries the log with the server types filter', async () => {
     const session = makeSession()
     const w = mountPanel(session)
     await flushPromises()
     await w.find('.tl-legend-chip').trigger('click')
     await flushPromises()
     const logCall = session.command.mock.calls.filter((c) => c[0] === 'serviceLog').at(-1)
-    expect(logCall[1].type).toBe('port')
+    expect(logCall[1].types).toEqual(['port'])
+    // Один запрос на обновление: сервер сам отдаёт единый хронологический поток.
+    expect(session.command.mock.calls.filter((c) => c[0] === 'serviceLog')).toHaveLength(2)
   })
 
-  it('journal row expands to show details and collapses back', async () => {
+  it('journal row expands the entry tree and collapses back', async () => {
     const w = mountPanel(makeSession())
     await flushPromises()
-    expect(w.find('.jrn-detail').exists()).toBe(false)
-    await w.find('.jrn-toggle').trigger('click')
-    expect(w.find('.jrn-detail').text()).toContain('Status')
-    await w.find('.jrn-toggle').trigger('click')
-    expect(w.find('.jrn-detail').exists()).toBe(false)
+    expect(w.find('.event-item__trace').exists()).toBe(false)
+    await w.find('.event-item__head').trigger('click')
+    expect(w.find('.event-item__trace').text()).toContain('ok')
+    await w.find('.event-item__head').trigger('click')
+    expect(w.find('.event-item__trace').exists()).toBe(false)
   })
 
   it('clicking the row body opens the payload once', async () => {
     const w = mountPanel(makeSession())
     await flushPromises()
-    await w.find('.jrn-row').trigger('click')
-    expect(w.findAll('.jrn-detail')).toHaveLength(1)
-    expect(w.find('.jrn-detail').text()).toContain('ok')
+    await w.find('.event-item__head').trigger('click')
+    expect(w.findAll('.event-item__trace')).toHaveLength(1)
+    expect(w.find('.event-item__trace').text()).toContain('ok')
   })
 
   it('highlights JSON payloads with token spans', async () => {
@@ -200,13 +214,15 @@ describe('ServiceJournalPanel', () => {
     }
     const w = mountPanel(makeSession(statsData(), objLog))
     await flushPromises()
-    await w.find('.jrn-toggle').trigger('click')
-    const json = w.find('.jrn-json')
-    expect(json.findAll('.jrn-tk-key')).toHaveLength(4)
-    expect(json.findAll('.jrn-tk-str')).toHaveLength(1)
-    expect(json.findAll('.jrn-tk-num')).toHaveLength(1)
-    expect(json.findAll('.jrn-tk-bool')).toHaveLength(1)
-    expect(json.findAll('.jrn-tk-null')).toHaveLength(1)
+    await w.find('.event-item__head').trigger('click')
+    const tree = w.find('.event-item__trace')
+    // У port-события раскрывается само value: root + 4 поля.
+    expect(tree.findAll('.jv-node__key')).toHaveLength(5)
+    expect(tree.find('.jv-node__head').text()).toContain('4')
+    expect(tree.findAll('.jv-node__value--str')).toHaveLength(1)
+    expect(tree.findAll('.jv-node__value--num')).toHaveLength(1)
+    expect(tree.findAll('.jv-node__value--bool')).toHaveLength(1)
+    expect(tree.findAll('.jv-node__value--null')).toHaveLength(1)
   })
 
   it('shows empty notice when stats has no entries', async () => {

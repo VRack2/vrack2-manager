@@ -1,9 +1,6 @@
-/* McpStatus — статус и тумблер встроенного MCP-сервера. */
+/* McpStatus — статус и тумблер встроенного MCP-сервера; шелл карточки — класс .card. */
 
 .mcp-status {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg-panel);
   padding: 16px 18px;
   margin-bottom: 14px;
 }
