@@ -4,7 +4,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "VRack2 connections manager: Tauri 2 shell + Node sidecar",
+  "description": "VRack2 connections manager: Tauri 2 shell + Rust backend",
   "scripts": {
     "dev": "vite --port 1420 --strictPort",
     "dev:sidecar": "node src/sidecar/index.js --port 4410 --token dev --no-handshake",

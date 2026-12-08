@@ -127,8 +127,8 @@
   flex-direction: column;
   margin: 0 -11px;
 }
-/* Фон плавающей панели — лёгкая полупрозрачная вуаль, чтобы контент под
-   панельем не шумел; карточки внутри — свои, с размытием. */
+/* Фон плавающей панели — сплошной, как у несворачиваемой боковой: контент
+   под панелью полностью перекрыт, карточки внутри — обычные, без размытия. */
 .sess-nav.is-float .sess-nav__services {
   position: absolute;
   top: 0;
@@ -138,19 +138,14 @@
   margin: 0;
   padding: 12px;
   overflow-y: auto;
-  background: color-mix(in srgb, var(--bg-elev) 60%, transparent);
+  background: var(--bg-sunken);
   border-right: 1px solid var(--border);
+  box-shadow: var(--shadow);
   opacity: 1;
   transform: translateX(0);
   transition:
     opacity 0.18s ease,
     transform 0.18s ease;
-}
-.sess-nav.is-float .service-list__top,
-.sess-nav.is-float .service-list__group {
-  background: color-mix(in srgb, var(--bg-elev) 60%, transparent);
-  backdrop-filter: blur(14px) saturate(1.2);
-  box-shadow: var(--shadow-sm);
 }
 /* Скрытие — плавный выезд влево; visibility гаснет после анимации. */
 .sess-nav.is-float.is-float-hidden .sess-nav__services {
