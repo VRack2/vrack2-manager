@@ -1,6 +1,6 @@
 [package]
 name = "vrack2-manager"
-version = "0.1.0"
+version = "0.1.1"
 description = "VRack2 Manager — Tauri 2 shell with a built-in Rust backend"
 authors = ["Boris Bobylev"]
 license = "Apache-2.0"
