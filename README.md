@@ -1,6 +1,6 @@
 # VRack2 Manager
 
-Desktop app for [VRack2](https://github.com/VRack2/vrack2-service): connections and
+Desktop app for [VRack2](https://github.com/VRack2/vrack2): connections and
 keys, sessions, services and devices, console, journal, built-in MCP server.
 
 **Download the latest release from the [releases page](../../releases/latest).**
