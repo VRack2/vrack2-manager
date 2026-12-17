@@ -211,6 +211,7 @@ impl McpServer {
                             "description": "Command name (see commands_list or serviceCommandsList), e.g. \"serviceStart\", \"serviceLog\", \"serviceCommandsList\"",
                         },
                         "data": {
+                            "type": "object",
                             "description": "Command parameters as a JSON object ({} if the command takes none)",
                         },
                     },

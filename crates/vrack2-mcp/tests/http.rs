@@ -202,6 +202,26 @@ async fn tool_schemas_are_objects_for_sdk_clients() {
 }
 
 #[tokio::test]
+async fn command_execute_data_property_is_typed_object() {
+    // Без `"type": "object"` у свойства `data` клиент сериализует аргумент
+    // строкой, и Master платформы отбивает вызов MASTER_NO_REQ_DATA
+    // («It is necessary to specify the command and the data for it»).
+    let (addr, _sink) = serve("").await;
+    let list = json!({ "jsonrpc": "2.0", "id": 10, "method": "tools/list" }).to_string();
+    let (_, body) = request(addr, "POST", &list, None).await;
+    let parsed: Value = serde_json::from_str(&body).expect("json");
+    let tools = parsed["result"]["tools"].as_array().expect("tools").clone();
+    let execute = tools
+        .iter()
+        .find(|tool| tool["name"] == json!("command_execute"))
+        .expect("command_execute");
+    assert_eq!(
+        execute["inputSchema"]["properties"]["data"]["type"],
+        json!("object")
+    );
+}
+
+#[tokio::test]
 async fn get_is_rejected_and_bad_body_is_parse_error() {
     let (addr, _sink) = serve("").await;
     let (status, body) = request(addr, "/mcp", "", None).await;
