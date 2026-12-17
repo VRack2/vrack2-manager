@@ -5,6 +5,15 @@ keys, sessions, services and devices, console, journal, built-in MCP server.
 
 **Download the latest release from the [releases page](../../releases/latest).**
 
+> **macOS signing — sorry folks.** There is no paid Apple Developer account
+> behind this project, so macOS builds are signed with a self-signed certificate
+> instead of an Apple Developer ID. Gatekeeper therefore treats the app as being
+> from an "unidentified developer" and warns on first launch. To run it:
+> right-click the app and choose **Open** (or allow it under System Settings →
+> Privacy & Security). The upside of a stable self-signed identity: the macOS
+> **Local Network** permission you grant once keeps working after you replace the
+> app with a newer version, instead of silently breaking.
+
 | Service info | Service journal |
 | --- | --- |
 | ![Service info](docs/screenshots/service-info.png) | ![Service journal](docs/screenshots/service-journal.png) |
