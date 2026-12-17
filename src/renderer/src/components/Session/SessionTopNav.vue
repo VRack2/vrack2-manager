@@ -22,6 +22,7 @@ const activeName = computed(() => {
   if (route.name === 'session-devices') return 'devices'
   if (route.name === 'session-api') return 'api'
   if (route.name === 'session-mcp') return 'mcp'
+  if (route.name === 'session-about') return 'about'
   return 'server'
 })
 

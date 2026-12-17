@@ -7,5 +7,6 @@ export const SESSION_SECTIONS = [
   { name: 'devices', labelKey: 'nav.devices', icon: 'devices', to: 'devices' },
   { name: 'structure', labelKey: 'nav.structure', icon: 'structure', to: null },
   { name: 'api', labelKey: 'nav.api', icon: 'api', to: 'api' },
-  { name: 'mcp', labelKey: 'nav.mcp', icon: 'plug', to: 'mcp' }
+  { name: 'mcp', labelKey: 'nav.mcp', icon: 'plug', to: 'mcp' },
+  { name: 'about', labelKey: 'nav.about', icon: 'info', to: 'about' }
 ]

@@ -6,6 +6,7 @@ import KeysView from '../views/KeysView.vue'
 import DevicesView from '../views/DevicesView.vue'
 import ApiView from '../views/ApiView.vue'
 import McpView from '../views/McpView.vue'
+import AboutView from '../views/AboutView.vue'
 import ServiceView from '../views/ServiceView.vue'
 import ServiceInfoPanel from '../components/Service/Info/ServiceInfoPanel.vue'
 import ServiceErrorsPanel from '../components/Service/Errors/ServiceErrorsPanel.vue'
@@ -31,6 +32,7 @@ const routes = [
       { path: 'devices', name: 'session-devices', component: DevicesView },
       { path: 'api', name: 'session-api', component: ApiView },
       { path: 'mcp', name: 'session-mcp', component: McpView },
+      { path: 'about', name: 'session-about', component: AboutView },
       {
         path: 'service/:sid',
         name: 'session-service',
