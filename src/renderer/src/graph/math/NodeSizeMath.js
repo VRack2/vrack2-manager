@@ -57,6 +57,7 @@ export class NodeSizeMath {
             key: p.key,
             label: p.label,
             direction: p.direction,
+            type: p.type,
             rowTop: cursor,
             rowHeight: portRow,
             relAnchor: { x: 0, y: cursor + portRow / 2 },

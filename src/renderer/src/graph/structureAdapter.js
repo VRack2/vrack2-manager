@@ -31,13 +31,21 @@ export function toRawStructure(devices) {
     const inputs = {};
     const outputs = {};
 
+    // Per-port metadata (type, description) lives in the server's `ports`
+    // array; carry it onto the derived port so the canvas can highlight it.
+    const meta = new Map(
+      (Array.isArray(dev.ports) ? dev.ports : []).map((p) => [p && p.port, p]),
+    );
+
     for (const [port, conn] of Object.entries(dev.inputs ?? {})) {
-      ports.push({ port, direct: 'input' });
+      const m = meta.get(port) ?? {};
+      ports.push({ port, direct: 'input', type: m.type, description: m.description });
       inputs[port] = toConnList(conn).map(cleanConn);
     }
 
     for (const [port, conns] of Object.entries(dev.outputs ?? {})) {
-      ports.push({ port, direct: 'output' });
+      const m = meta.get(port) ?? {};
+      ports.push({ port, direct: 'output', type: m.type, description: m.description });
       outputs[port] = toConnList(conns).map(cleanConn);
     }
 

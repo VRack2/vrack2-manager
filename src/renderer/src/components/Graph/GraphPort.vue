@@ -12,7 +12,8 @@ defineProps({
 <template>
   <div
     class="graph-port"
-    :class="{ 'is-input': port.direction === 'input' }"
+    :class="{ 'is-input': port.direction === 'input', 'is-return': port.type === 'return' }"
+    :title="port.type === 'return' ? 'return port' : undefined"
     :style="{
       left: group.colX * unit + 'px',
       top: port.rowTop * unit + 'px',

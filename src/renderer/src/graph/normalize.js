@@ -50,6 +50,7 @@ export function normalize(structure) {
         direction: p.direct,
         groupKey,
         description: p.description,
+        type: p.type,
       };
     });
 

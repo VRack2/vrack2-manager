@@ -34,14 +34,19 @@ export function toLocalStructure(devices, deviceId) {
 
   const ports = [];
   const seen = new Set();
-  const addPort = (port, direct) => {
+  const addPort = (port, direct, meta) => {
     if (seen.has(port)) return;
     seen.add(port);
-    ports.push({ port, direct });
+    ports.push({
+      port,
+      direct,
+      type: meta && meta.type,
+      description: meta && meta.description,
+    });
   };
 
   for (const p of center.ports ?? []) {
-    if (p.direct === 'input' || p.direct === 'output') addPort(p.port, p.direct);
+    if (p.direct === 'input' || p.direct === 'output') addPort(p.port, p.direct, p);
   }
   // Ports present only in the connection maps (defensive: payloads without
   // the `ports` array still render).

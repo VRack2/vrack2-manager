@@ -3,6 +3,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { GraphEngine } from '../../graph/GraphEngine';
 import { StructureLayout } from '../../graph/structure-layout.js';
+import { returnArrowPath } from '../../graph/return-arrow.js';
 import GraphDevice from './GraphDevice.vue';
 import GraphEdge from './GraphEdge.vue';
 import './graph-canvas.css';
@@ -235,8 +236,10 @@ const portDots = computed(() =>
           id: n.id + '.' + p.key,
           x: p.anchor.x,
           y: p.anchor.y,
-          color: p.color ?? '#6b6c73',
+          color: p.color ?? (p.type === 'return' ? '#34d399' : '#6b6c73'),
           glow: Boolean(p.color),
+          isReturn: p.type === 'return',
+          dir: p.direction,
         })),
     ),
   ),
@@ -371,7 +374,27 @@ defineExpose({ autoLayout, fit, currentPositions });
             stroke-width="0.1"
             stroke-opacity="0.3"
           />
+          <!-- Return ports: hollow ring + an arrow above the dot pointing
+               back toward the card, so the return direction reads by shape. -->
+          <path
+            v-if="d.isReturn"
+            :d="returnArrowPath(d.dir, d.x, d.y)"
+            fill="none"
+            stroke="#34d399"
+            stroke-width="0.05"
+            stroke-linecap="round"
+          />
           <circle
+            v-if="d.isReturn"
+            :cx="d.x"
+            :cy="d.y"
+            r="0.13"
+            fill="none"
+            :stroke="d.color"
+            stroke-width="0.07"
+          />
+          <circle
+            v-else
             :cx="d.x"
             :cy="d.y"
             r="0.114"

@@ -25,3 +25,11 @@
 .graph-port:not(.is-input) .graph-port-label {
   padding: 0 20px 0 8px;
 }
+/* Return ports: accent inset on the dot side + emerald chip. */
+.graph-port.is-input.is-return {
+  box-shadow: inset 2px 0 0 0 #34d399;
+}
+.graph-port.is-return:not(.is-input) {
+  box-shadow: inset -2px 0 0 0 #34d399;
+}
+
