@@ -9,3 +9,6 @@ members = [
     "crates/vrack2-store",
 ]
 exclude = ["src-tauri"]
+
+[profile.dev]
+debug = "line-tables-only"
