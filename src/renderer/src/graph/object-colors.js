@@ -2,8 +2,8 @@
  * Background tints for object (publish/resolve) port rows. White text sits
  * on top; one tint per role — violet for publish, cherry for resolve.
  */
-const PUBLISH_TINT = '#2e2547';
-const RESOLVE_TINT = '#452a40';
+const PUBLISH_TINT = '#171223';
+const RESOLVE_TINT = '#221520';
 
 /** Background tint for a resource port row; null for non-resource ports. */
 export function objectPortColor(groupKey) {

@@ -30,6 +30,11 @@
 .graph-port.is-object {
   color: #ffffff;
 }
+/* Experiment: turquoise background for return ports. */
+.graph-port.is-return {
+  background: #051715;
+  color: #ffffff;
+}
 /* Return ports: accent inset on the dot side. */
 .graph-port.is-input.is-return {
   box-shadow: inset 2px 0 0 0 #34d399;
