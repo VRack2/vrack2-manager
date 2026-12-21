@@ -1,11 +1,12 @@
 /* GraphPort: one port row inside a device column. */
+/* Rows sit on the group backing — no individual box, no border. */
 .graph-port {
   position: absolute;
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  background: #1b1c20;
-  border: 1px solid #2e2f35;
+  background: transparent;
+  border: none;
   border-radius: 7px;
   font-size: calc(var(--gu, 44px) * 0.36);
   color: #e8e8ec;
@@ -25,21 +26,13 @@
 .graph-port:not(.is-input) .graph-port-label {
   padding: 0 20px 0 8px;
 }
-/* Object resource ports (publish/resolve): tinted per role, white text.
-   The tint comes from objectPortColor() as an inline background. */
+/* Object resource ports (publish/resolve): the group region behind them
+   provides the tint; rows stay transparent with white text. */
 .graph-port.is-object {
   color: #ffffff;
 }
-/* Experiment: turquoise background for return ports. */
-.graph-port.is-return {
-  background: #051715;
-  color: #ffffff;
-}
-/* Return ports: accent inset on the dot side. */
-.graph-port.is-input.is-return {
-  box-shadow: inset 2px 0 0 0 #34d399;
-}
-.graph-port.is-return:not(.is-input) {
-  box-shadow: inset -2px 0 0 0 #34d399;
+/* Return ports: greenish label text, no background and no row edge. */
+.graph-port.is-return .graph-port-label {
+  color: #34d399;
 }
 

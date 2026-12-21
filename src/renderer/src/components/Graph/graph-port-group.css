@@ -1,3 +1,9 @@
+/* GraphPortGroup: one tinted region behind resource port rows. */
+.graph-group-region {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: 7px;
+}
 /* GraphPortGroup: uppercase group header inside a device column. */
 .graph-group-title {
   position: absolute;
