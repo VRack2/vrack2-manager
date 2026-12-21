@@ -43,7 +43,9 @@ export function normalize(structure) {
       const key = p.port;
       const dot = key.indexOf('.');
       const groupKey = dot >= 0 ? key.slice(0, dot) : 'main';
-      const label = dot >= 0 ? key.slice(dot + 1) : key;
+      // Adapters may carry a short display label (resource ports name the
+      // object only — the wire already shows the provider).
+      const label = p.label ?? (dot >= 0 ? key.slice(dot + 1) : key);
       return {
         key,
         label,

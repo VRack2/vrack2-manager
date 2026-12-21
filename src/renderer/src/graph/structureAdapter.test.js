@@ -34,6 +34,29 @@ describe('toRawStructure', () => {
     expect(raw.HttpServer.outputs.request).toEqual([{ device: 'M', port: 'request' }])
   })
 
+  it('turns publish/resolve maps into resource ports wired provider->consumer', () => {
+    const raw = toRawStructure({
+      Db: { publish: { 'db.store': 'db.store' }, resolve: {} },
+      Store: { resolve: { 'db.store': 'db.store' } },
+    })
+    expect(raw.Db.ports).toContainEqual({ port: 'publish.db.store', direct: 'output', type: 'resource', label: 'store' })
+    expect(raw.Store.ports).toContainEqual({ port: 'resolve.db.store', direct: 'input', type: 'resource', label: 'store' })
+    expect(raw.Store.inputs['resolve.db.store']).toEqual([{ device: 'Db', port: 'publish.db.store' }])
+    expect(raw.Db.outputs['publish.db.store']).toEqual([])
+  })
+
+  it('strips the kind prefix but keeps the namespaced provider:name object id', () => {
+    const raw = toRawStructure({
+      Storages: { publish: { 'Drive.DiscDrives:root': 'Drive.DiscDrives:root' } },
+    })
+    expect(raw.Storages.ports).toContainEqual({
+      port: 'publish.Drive.DiscDrives:root',
+      direct: 'output',
+      type: 'resource',
+      label: 'DiscDrives:root',
+    })
+  })
+
   it('tolerates missing sections and null input', () => {
     expect(toRawStructure(null)).toEqual({})
     expect(toRawStructure({ B: {} })).toEqual({ B: { type: 'B', ports: [], inputs: {}, outputs: {} } })

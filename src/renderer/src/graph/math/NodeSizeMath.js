@@ -75,12 +75,15 @@ export class NodeSizeMath {
     const body = Math.max(input.body, output.body);
     const height = header + body + footer + endPad;
 
-    // Width is driven by port labels only — group titles are small text and
-    // must not inflate the column.
+    // Width is driven by data port labels only — group titles are small text
+    // and resource (publish/resolve) ports must not inflate the column.
     const labelUnits = (groups) => {
       let maxLabel = 0;
       for (const g of groups) {
-        for (const p of g.ports) maxLabel = Math.max(maxLabel, p.label.length);
+        for (const p of g.ports) {
+          if (p.type === 'resource') continue;
+          maxLabel = Math.max(maxLabel, p.label.length);
+        }
       }
       if (maxLabel === 0) return 0;
       return Math.ceil(maxLabel * charUnits) + 1; // +1 for the anchor dot
