@@ -1,8 +1,10 @@
 /* GraphDevice: device card with header (id) and footer (type). */
+/* Outline instead of border: a border would inset the absolutely-positioned
+   rows by 1px and desync them from the anchor space of the dots/wires. */
 .graph-device {
   position: absolute;
   background: #2c2d33;
-  border: 1px solid #3a3b42;
+  outline: 1px solid #3a3b42;
   border-radius: 8px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
   cursor: grab;
@@ -13,7 +15,7 @@
 }
 /* Selected for a group drag: painted red. */
 .graph-device.is-selected {
-  border-color: var(--danger, #ff6369);
+  outline-color: var(--danger, #ff6369);
   box-shadow:
     0 0 0 1px var(--danger, #ff6369),
     0 0 14px rgba(255, 99, 105, 0.45),

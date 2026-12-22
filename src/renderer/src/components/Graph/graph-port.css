@@ -31,8 +31,5 @@
 .graph-port.is-object {
   color: #ffffff;
 }
-/* Return ports: greenish label text, no background and no row edge. */
-.graph-port.is-return .graph-port-label {
-  color: #34d399;
-}
+
 

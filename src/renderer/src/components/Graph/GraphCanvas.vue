@@ -239,7 +239,12 @@ const portDots = computed(() =>
           color: p.color ?? (p.type === 'return' ? '#34d399' : '#6b6c73'),
           glow: Boolean(p.color),
           isReturn: p.type === 'return',
-          dir: p.direction,
+          // The return arrow sits at the row end opposite its text side:
+          // output rows put it left of the label, input rows right of it.
+          arrowX:
+            p.type === 'return'
+              ? n.x + (p.direction === 'output' ? g.colX + 0.35 : g.colX + g.colWidth - 0.35)
+              : null,
         })),
     ),
   ),
@@ -376,14 +381,7 @@ defineExpose({ autoLayout, fit, currentPositions });
           />
           <!-- Return ports: hollow ring + an arrow above the dot pointing
                back toward the card, so the return direction reads by shape. -->
-          <path
-            v-if="d.isReturn"
-            :d="returnArrowPath(d.dir, d.x, d.y)"
-            fill="none"
-            stroke="#34d399"
-            stroke-width="0.05"
-            stroke-linecap="round"
-          />
+          <path v-if="d.isReturn" :d="returnArrowPath(d.arrowX, d.y)" fill="#ffffff" />
           <circle
             v-if="d.isReturn"
             :cx="d.x"
