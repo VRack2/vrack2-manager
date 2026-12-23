@@ -2,12 +2,13 @@
 import { computed } from 'vue'
 import { DashboardMetricResolver } from '../../../stores/dashboard-metric-resolver.js'
 import DashboardShareCard from './DashboardShareCard.vue'
-import DashboardMetricChart from './DashboardMetricChart.vue'
+import DashboardMetricCard from './DashboardMetricCard.vue'
 import './dashboard-device-block.css'
 
-// Блок одного устройства дашборда: заголовок (title||id), карточки live-shares
-// и графики метрик по спецификациям резолвера. Гашение (dimmed) решает
-// родитель по зеркалам состояния сервиса — здесь только класс.
+// Карточка блока одного устройства дашборда: заголовок (title||id), карточки
+// live-shares и компактные карточки метрик по спецификациям резолвера.
+// Гашение (dimmed) решает родитель по зеркалам состояния сервиса — здесь
+// только класс. Тон спарклайна метрик чередуется по индексу (ok/accent).
 const props = defineProps({
   block: { type: Object, required: true },
   sid: { type: String, required: true },
@@ -61,12 +62,13 @@ function shareValue(path) {
     </div>
 
     <div v-if="metricSpecs.length" class="dash-block__metrics">
-      <DashboardMetricChart
+      <DashboardMetricCard
         v-for="(spec, i) in metricSpecs"
         :key="spec.service + '/' + spec.device + '/' + spec.metric"
         :command="command"
         :spec="spec"
         :label="metricLabels[i] || ''"
+        :tone="i % 2 === 0 ? 'ok' : 'accent'"
       />
     </div>
   </section>

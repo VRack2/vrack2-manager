@@ -72,3 +72,23 @@
   opacity: 0.5;
   cursor: default;
 }
+
+/* Плотная сетка блоков устройств: до трёх карточек в ряд на широком окне,
+   деградация до двух и одной на узком. align-items: start — карточки не
+   растягиваются на высоту ряда. */
+.dash-panel__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  align-items: start;
+}
+@media (min-width: 640px) {
+  .dash-panel__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1000px) {
+  .dash-panel__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

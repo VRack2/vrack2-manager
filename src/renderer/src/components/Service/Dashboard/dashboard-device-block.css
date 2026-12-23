@@ -1,10 +1,11 @@
-/* DashboardDeviceBlock — блок устройства дашборда: карточка-секция, гашение через затемнение. */
+/* DashboardDeviceBlock — компактная карточка блока устройства дашборда для
+   плотной сетки; гашение через затемнение. Стиль share-карточек не трогаем. */
 
 .dash-block {
-  padding: 12px 14px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 .dash-block--dimmed {
   opacity: 0.45;
@@ -25,11 +26,11 @@
 }
 .dash-block__shares {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 8px;
 }
 .dash-block__metrics {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }

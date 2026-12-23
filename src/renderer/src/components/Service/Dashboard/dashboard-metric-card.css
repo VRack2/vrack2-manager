@@ -1,0 +1,50 @@
+/* DashboardMetricCard — компактная карточка одной метрики: мелкий заголовок,
+   крупное текущее значение, мелкие min·max·avg, спарклайн истории внизу;
+   инлайн-ошибка запроса внутри карточки. */
+
+.dash-metric {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.dash-metric__label {
+  font-size: 11px;
+  letter-spacing: var(--label-tracking);
+  color: var(--text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dash-metric__value {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dash-metric__value--empty {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--text-faint);
+}
+.dash-metric__error {
+  margin: 0;
+  font-size: 11px;
+  color: var(--danger);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dash-metric__stats {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -126,15 +126,17 @@ onBeforeUnmount(() => {
 
     <template v-else-if="dashboard.state.status === 'ready'">
       <DashboardProblems :problems="[]" :warnings="dashboard.state.warnings" />
-      <DashboardDeviceBlock
-        v-for="b in blocks"
-        :key="b.id"
-        :block="b"
-        :sid="sid"
-        :shares="shares"
-        :dimmed="isDimmed(b)"
-        :command="command"
-      />
+      <div class="dash-panel__grid">
+        <DashboardDeviceBlock
+          v-for="b in blocks"
+          :key="b.id"
+          :block="b"
+          :sid="sid"
+          :shares="shares"
+          :dimmed="isDimmed(b)"
+          :command="command"
+        />
+      </div>
     </template>
   </div>
 </template>

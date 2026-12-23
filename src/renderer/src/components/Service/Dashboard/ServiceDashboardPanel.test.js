@@ -159,7 +159,7 @@ describe('ServiceDashboardPanel', () => {
     const w = mount(ServiceDashboardPanel, { props: { sid: 'svc-a', command, devices: [{ id: 'Counter1' }], run: true } })
     await flushPromises()
     const first = w.findAll('.dash-block')[0]
-    expect(first.find('.dash-metric-chart__error').text()).toContain('no such metric')
+    expect(first.find('.dash-metric__error').text()).toContain('no such metric')
     // Блок и его секция на месте — ошибка не уронила рендер.
     expect(first.find('.dash-block__title').text()).toBe('Counter')
     expect(w.findAll('.dash-block')).toHaveLength(2)
