@@ -220,8 +220,9 @@ describe('ServiceDashboardPanel', () => {
         props: { sid: 'svc-a', command: chartCommand(), devices: ids.map((id) => ({ id })), run: true }
       })
       await flushPromises()
-      // Перераспределение блоков — в rAF-кадре; дожидаемся кадра.
-      await nextFrame()
+      // Первичная раскладка — синхронная (watch → applyLayout без rAF),
+      // поэтому достаточно flushPromises; rAF-кадр ждём только при смене
+      // числа колонок ниже.
 
       // Базовая линия: узкое окно — одна колонка, порядок блоков сохранён.
       let cols = w.findAll('.dash-panel__col')

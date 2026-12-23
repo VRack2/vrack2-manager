@@ -56,8 +56,10 @@ function isDimmed(block) {
  * Масонская раскладка. Инстансы блоков собираются функциональными ref-ами по
  * id; высота — реальный offsetHeight DOM-карточки. При нулевой/неизвестной
  * высоте элемент считается нулевым — распределение всё равно сохраняется.
- * Перераспределение — одним присвоением columns в rAF-кадре (без мерцания);
- * при равенстве раскладки columns не пересоздаём.
+ * Первичная раскладка — синхронная (watch на blocks → applyLayout без rAF):
+ * в occluded WKWebView кадры не идут, rAF-только оставил бы пустые колонки.
+ * rAF-коалесация — только для ResizeObserver и смены числа колонок; дубль
+ * rAF после синхронной раскладки дёшев (sameColumns).
  */
 const blockRefs = new Map()
 const masonry = new MasonryColumns((block) => {
@@ -140,7 +142,10 @@ function syncColumnCount() {
   }
 }
 
-watch(blocks, scheduleRelayout)
+// Первичная раскладка — синхронно: rAF в скрытом/occluded вебвью не идёт,
+// поэтому при изменении blocks применяем layout сразу (watch 'pre' — до
+// рендера, без flash-of-empty).
+watch(blocks, () => applyLayout())
 
 async function ensureShares() {
   if (shares.value) return
