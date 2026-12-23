@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, shallowRef, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from '../../../composables/useI18n.js'
+import { MasonryColumns } from '../../../composables/masonry-columns.js'
 import Icon from '../../Icon.vue'
 import { DashboardState } from '../../../stores/dashboard-state.js'
 import { DashboardShares } from '../../../stores/dashboard-shares.js'
@@ -15,6 +16,12 @@ import './service-dashboard-panel.css'
 // раздаются дочерним виджетам; dispose при смене сервиса и unmount. Гашение
 // блока — по зеркалам ServiceView: сервис остановлен или устройства нет в
 // текущей структуре (удалённое) — блок гаснет.
+//
+// Раскладка блоков — «масонская»: N вертикальных колонок равной ширины,
+// блоки распределяются MasonryColumns по суммарной высоте карточек
+// (порядок сохраняется). Число колонок responsive (matchMedia: 1/2/3),
+// ResizeObserver на карточках ловит изменение высоты при подгрузке данных —
+// перераспределение коалесцируется в один rAF-кадр.
 const props = defineProps({
   sid: { type: String, required: true },
   command: { type: Function, required: true },
@@ -44,6 +51,96 @@ const knownDeviceIds = computed(() => new Set((props.devices || []).map((d) => d
 function isDimmed(block) {
   return !props.run || !knownDeviceIds.value.has(block.id)
 }
+
+/*
+ * Масонская раскладка. Инстансы блоков собираются функциональными ref-ами по
+ * id; высота — реальный offsetHeight DOM-карточки. При нулевой/неизвестной
+ * высоте элемент считается нулевым — распределение всё равно сохраняется.
+ * Перераспределение — одним присвоением columns в rAF-кадре (без мерцания);
+ * при равенстве раскладки columns не пересоздаём.
+ */
+const blockRefs = new Map()
+const masonry = new MasonryColumns((block) => {
+  const instance = blockRefs.get(block.id)
+  return instance && instance.$el ? instance.$el.offsetHeight || 0 : 0
+})
+
+const columnCount = ref(1)
+const columns = ref([[]])
+
+function setBlockRef(instance) {
+  if (instance && instance.$props && instance.$props.block) {
+    blockRefs.set(instance.$props.block.id, instance)
+  }
+}
+
+function sameColumns(a, b) {
+  if (!b || a.length !== b.length) return false
+  return a.every((col, i) => col.length === b[i].length && col.every((x, j) => x === b[i][j]))
+}
+
+let relayoutRaf = 0
+function scheduleRelayout() {
+  if (relayoutRaf) return
+  relayoutRaf = requestAnimationFrame(() => {
+    relayoutRaf = 0
+    applyLayout()
+  })
+}
+
+function applyLayout() {
+  const list = blocks.value
+  const ids = new Set(list.map((b) => b.id))
+  for (const id of blockRefs.keys()) if (!ids.has(id)) blockRefs.delete(id)
+  const next = masonry.layout(list, columnCount.value)
+  if (!sameColumns(columns.value, next)) columns.value = next
+  observeBlocks()
+}
+
+/*
+ * ResizeObserver ловит рост карточек после подгрузки метрик/shares.
+ * Колбэк только планирует перераспределение (rAF) — синхронная перестановка
+ * узлов внутри RO-колбэка зацикливает нотификации (паттерн JournalTimeline).
+ */
+let resizeObserver = null
+const observedEls = new Set()
+
+function observeBlocks() {
+  if (typeof ResizeObserver !== 'function') return
+  if (!resizeObserver) resizeObserver = new ResizeObserver(() => scheduleRelayout())
+  const liveEls = new Set()
+  for (const instance of blockRefs.values()) {
+    const el = instance && instance.$el
+    if (el) {
+      liveEls.add(el)
+      if (!observedEls.has(el)) {
+        observedEls.add(el)
+        resizeObserver.observe(el)
+      }
+    }
+  }
+  for (const el of observedEls) {
+    if (!liveEls.has(el)) {
+      resizeObserver.unobserve(el)
+      observedEls.delete(el)
+    }
+  }
+}
+
+// Responsive число колонок: 1 (<640px), 2 (640–999), 3 (≥1000) — ширину
+// колонок в CSS больше не управляет media-запросами, только скрипт.
+let mqNarrow = null
+let mqWide = null
+
+function syncColumnCount() {
+  const n = mqWide && mqWide.matches ? 3 : mqNarrow && mqNarrow.matches ? 2 : 1
+  if (n !== columnCount.value) {
+    columnCount.value = n
+    scheduleRelayout()
+  }
+}
+
+watch(blocks, scheduleRelayout)
 
 async function ensureShares() {
   if (shares.value) return
@@ -82,10 +179,26 @@ watch(
   }
 )
 
-onMounted(() => load())
+onMounted(() => {
+  if (typeof window.matchMedia === 'function') {
+    mqNarrow = window.matchMedia('(min-width: 640px)')
+    mqWide = window.matchMedia('(min-width: 1000px)')
+    mqNarrow.addEventListener('change', syncColumnCount)
+    mqWide.addEventListener('change', syncColumnCount)
+  }
+  syncColumnCount()
+  load()
+})
 
 onBeforeUnmount(() => {
   if (shares.value) shares.value.dispose()
+  if (relayoutRaf) cancelAnimationFrame(relayoutRaf)
+  if (mqNarrow) mqNarrow.removeEventListener('change', syncColumnCount)
+  if (mqWide) mqWide.removeEventListener('change', syncColumnCount)
+  if (resizeObserver) resizeObserver.disconnect()
+  resizeObserver = null
+  observedEls.clear()
+  blockRefs.clear()
 })
 </script>
 
@@ -126,16 +239,19 @@ onBeforeUnmount(() => {
 
     <template v-else-if="dashboard.state.status === 'ready'">
       <DashboardProblems :problems="[]" :warnings="dashboard.state.warnings" />
-      <div class="dash-panel__grid">
-        <DashboardDeviceBlock
-          v-for="b in blocks"
-          :key="b.id"
-          :block="b"
-          :sid="sid"
-          :shares="shares"
-          :dimmed="isDimmed(b)"
-          :command="command"
-        />
+      <div class="dash-panel__masonry">
+        <div v-for="n in columnCount" :key="n" class="dash-panel__col">
+          <DashboardDeviceBlock
+            v-for="b in columns[n - 1]"
+            :key="b.id"
+            :ref="setBlockRef"
+            :block="b"
+            :sid="sid"
+            :shares="shares"
+            :dimmed="isDimmed(b)"
+            :command="command"
+          />
+        </div>
       </div>
     </template>
   </div>

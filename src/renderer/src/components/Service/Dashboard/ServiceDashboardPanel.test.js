@@ -192,6 +192,79 @@ describe('ServiceDashboardPanel', () => {
     expect(calls.filter((c) => c.cmd === 'channelUnsubscribe').every((c) => c.payload.channel === 'render')).toBe(true)
   })
 
+  /*
+   * Масонская раскладка: offsetHeight в тестовой среде нулевой — высоты
+   * карточек мокаются через Object.defineProperty на DOM-элементе; смена
+   * числа колонок управляется подменой window.matchMedia и колбэками change.
+   */
+  it('masonry: blocks distribute into columns by height; column-count change redistributes keeping order', async () => {
+    const nextFrame = () => new Promise((resolve) => window.requestAnimationFrame(() => resolve()))
+    const originalMM = window.matchMedia
+    const handlers = []
+    const mq = { narrow: false, wide: false }
+    window.matchMedia = (q) => ({
+      get matches() {
+        return q.includes('1000px') ? mq.wide : mq.narrow
+      },
+      addEventListener: (_event, h) => handlers.push(h),
+      removeEventListener: () => {}
+    })
+    try {
+      const ids = ['d1', 'd2', 'd3', 'd4', 'd5']
+      mockWindowV2((cmd) =>
+        cmd === 'serviceDashboard'
+          ? { ok: true, data: dashboardData({ dashboard: { version: 1, devices: ids.map((id) => ({ id })) } }) }
+          : { ok: true, data: {} }
+      )
+      const w = mount(ServiceDashboardPanel, {
+        props: { sid: 'svc-a', command: chartCommand(), devices: ids.map((id) => ({ id })), run: true }
+      })
+      await flushPromises()
+      // Перераспределение блоков — в rAF-кадре; дожидаемся кадра.
+      await nextFrame()
+
+      // Базовая линия: узкое окно — одна колонка, порядок блоков сохранён.
+      let cols = w.findAll('.dash-panel__col')
+      expect(cols).toHaveLength(1)
+      expect(cols[0].findAll('.dash-block__title').map((t) => t.text())).toEqual(ids)
+
+      // Мокаем высоты карточек (в тестовой среде offsetHeight = 0).
+      const heights = { d1: 100, d2: 200, d3: 150, d4: 300, d5: 120 }
+      for (const el of w.findAll('.dash-block')) {
+        Object.defineProperty(el.element, 'offsetHeight', {
+          value: heights[el.find('.dash-block__title').text()],
+          configurable: true
+        })
+      }
+
+      // Широкое окно → 3 колонки: первый круг 1→2→3, дальше в кратчайшую.
+      // c0=100, c1=200, c2=150; d4(300) → c0 → 400; d5(120) → c2 → 270.
+      mq.narrow = true
+      mq.wide = true
+      for (const h of handlers) h({ matches: true })
+      await nextFrame()
+      cols = w.findAll('.dash-panel__col')
+      expect(cols).toHaveLength(3)
+      expect(cols.map((c) => c.findAll('.dash-block__title').map((t) => t.text()))).toEqual([
+        ['d1', 'd4'],
+        ['d2'],
+        ['d3', 'd5']
+      ])
+
+      // Сужение → 1 колонка, порядок блоков сохранён.
+      mq.narrow = false
+      mq.wide = false
+      for (const h of handlers) h({ matches: false })
+      await nextFrame()
+      cols = w.findAll('.dash-panel__col')
+      expect(cols).toHaveLength(1)
+      expect(cols[0].findAll('.dash-block__title').map((t) => t.text())).toEqual(ids)
+      w.unmount()
+    } finally {
+      window.matchMedia = originalMM
+    }
+  })
+
   it('changing sid disposes the old subscriptions and loads the new service', async () => {
     mockWindowV2((cmd) => (cmd === 'serviceDashboard' ? { ok: true, data: dashboardData() } : { ok: true, data: {} }))
     const w = mountPanel()
