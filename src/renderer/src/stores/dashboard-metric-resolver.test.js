@@ -24,10 +24,22 @@ describe('DashboardMetricResolver', () => {
     expect(spec).toMatchObject({ service: 'worker::svc', device: 'Service', metric: 'mem.rss' })
   })
 
-  it('resolves the vrack2 container to the platform without the block device', () => {
+  it('resolves the vrack2 container to the platform with the string device "system"', () => {
     const [spec] = resolver.resolveBlock('svc', { id: 'Counter1', metrics: [{ metric: 'memory.rss', container: 'vrack2' }] })
-    expect(spec).toMatchObject({ service: 'vrack2', metric: 'memory.rss' })
+    expect(spec).toMatchObject({ service: 'vrack2', device: 'system', metric: 'memory.rss' })
     expect(spec.device).not.toBe('Counter1')
+  })
+
+  it('every resolved spec carries a string device (serviceDeviceMetric requires it)', () => {
+    const specs = resolver.resolve('svc', {
+      version: 1,
+      devices: [
+        { id: 'A', metrics: [{ metric: 'a.x' }] },
+        { id: 'B', metrics: [{ metric: 'b.y', container: 'vrack2' }] },
+        { id: 'C', metrics: [{ metric: 'c.z', container: 'worker::svc' }] }
+      ],
+    })
+    expect(specs.every((s) => typeof s.device === 'string' && s.device.length > 0)).toBe(true)
   })
 
   it('resolve flattens all blocks in display order', () => {

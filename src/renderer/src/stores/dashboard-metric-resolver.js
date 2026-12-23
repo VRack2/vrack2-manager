@@ -2,15 +2,18 @@
 // serviceDeviceMetric: { service, device, metric, period, container }.
 // Метрика адресуется парой device+name: device — id блока, где метрика
 // объявлена, КРОМЕ контейнеров "worker::<svc>" (метрики процесса сервиса —
-// устройство 'Service') и "vrack2" (метрики платформы — устройство из блока
-// не используется). period опционален, дефолт клиента 'now-1h:now' (платформа
-// дефолт не задаёт); формат не проверяется — кривая строка всплывёт ошибкой
-// только при запросе конкретного графика. Чистый маппинг, никаких запросов.
+// устройство 'Service') и "vrack2" (метрики платформы — device 'system', как
+// в SystemMetricsFeed: живой платформе journal игнорирует device при
+// service 'vrack2', но параметр обязателен и строковый). period опционален,
+// дефолт клиента 'now-1h:now' (платформа дефолт не задаёт); формат не
+// проверяется — кривая строка всплывёт ошибкой только при запросе конкретного
+// графика. Чистый маппинг, никаких запросов.
 export class DashboardMetricResolver {
   static DEFAULT_PERIOD = 'now-1h:now'
   static WORKER_PREFIX = 'worker::'
   static PLATFORM_CONTAINER = 'vrack2'
   static WORKER_DEVICE = 'Service'
+  static PLATFORM_DEVICE = 'system'
 
   // Спецификации всех метрик всех блоков (порядок devices = порядок отображения).
   resolve(service, dashboard) {
@@ -30,7 +33,7 @@ export class DashboardMetricResolver {
     const period = typeof metric.period === 'string' && metric.period.trim() ? metric.period : DashboardMetricResolver.DEFAULT_PERIOD
     const base = { metric: metric.metric, period, container }
     if (container === DashboardMetricResolver.PLATFORM_CONTAINER) {
-      return { ...base, service: DashboardMetricResolver.PLATFORM_CONTAINER, device: null }
+      return { ...base, service: DashboardMetricResolver.PLATFORM_CONTAINER, device: DashboardMetricResolver.PLATFORM_DEVICE }
     }
     if (container && container.startsWith(DashboardMetricResolver.WORKER_PREFIX)) {
       return { ...base, service: container, device: DashboardMetricResolver.WORKER_DEVICE }

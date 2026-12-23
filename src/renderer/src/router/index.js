@@ -12,6 +12,7 @@ import ServiceInfoPanel from '../components/Service/Info/ServiceInfoPanel.vue'
 import ServiceErrorsPanel from '../components/Service/Errors/ServiceErrorsPanel.vue'
 import ServiceJournalPanel from '../components/Service/Journal/ServiceJournalPanel.vue'
 import ServiceAiVerifyPanel from '../components/Service/AiVerify/ServiceAiVerifyPanel.vue'
+import ServiceDashboardPanel from '../components/Service/Dashboard/ServiceDashboardPanel.vue'
 import ServiceApiPanel from '../components/Service/Api/ServiceApiPanel.vue'
 import DeviceView from '../components/Service/Device/DeviceView.vue'
 import DeviceInfoPanel from '../components/Service/Device/DeviceInfoPanel.vue'
@@ -43,6 +44,7 @@ const routes = [
           { path: 'errors', name: 'service-errors', component: ServiceErrorsPanel },
           { path: 'journal', name: 'service-journal', component: ServiceJournalPanel },
           { path: 'aiverify', name: 'service-aiverify', component: ServiceAiVerifyPanel },
+          { path: 'dashboard', name: 'service-dashboard', component: ServiceDashboardPanel },
           { path: 'api', name: 'service-api', component: ServiceApiPanel },
           {
             path: 'device/:did',

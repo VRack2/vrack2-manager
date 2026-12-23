@@ -1,0 +1,35 @@
+/* DashboardDeviceBlock — блок устройства дашборда: карточка-секция, гашение через затемнение. */
+
+.dash-block {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dash-block--dimmed {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.dash-block__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.dash-block__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dash-block__shares {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+}
+.dash-block__metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

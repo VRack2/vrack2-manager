@@ -32,6 +32,7 @@ const sectionRoute = {
   'svc.errors': 'service-errors',
   'svc.journal': 'service-journal',
   'svc.aiverify': 'service-aiverify',
+  'svc.dashboard': 'service-dashboard',
   'svc.serviceApi': 'service-api'
 }
 const routeSection = {
@@ -39,6 +40,7 @@ const routeSection = {
   'service-errors': 'svc.errors',
   'service-journal': 'svc.journal',
   'service-aiverify': 'svc.aiverify',
+  'service-dashboard': 'svc.dashboard',
   'service-api': 'svc.serviceApi'
 }
 
@@ -206,6 +208,10 @@ function panelProps(r) {
   if (r.name === 'service-errors') return { command, sid: props.sid, errors: (live.value && live.value.errors) || 0 }
   if (r.name === 'service-journal') return { command, sid: props.sid, devices: devices.value }
   if (r.name === 'service-aiverify') return { command, sid: props.sid }
+  // Дашборд — команда мастера (работает и на остановленном сервисе), но
+  // гашение блоков устройств берёт структуру и состояние сервиса.
+  if (r.name === 'service-dashboard')
+    return { command, sid: props.sid, devices: devices.value, run: Boolean(live.value && live.value.run) }
   if (r.name === 'service-api') return { command, sid: props.sid }
   if (isDeviceRoute(r.name))
     return { sid: props.sid, device: selectedDevice.value, command, structure: structure.value }

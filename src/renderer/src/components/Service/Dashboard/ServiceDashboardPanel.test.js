@@ -1,0 +1,210 @@
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+import ServiceDashboardPanel from './ServiceDashboardPanel.vue'
+
+const dashboard = {
+  version: 1,
+  title: 'Demo board',
+  devices: [
+    {
+      id: 'Counter1',
+      title: 'Counter',
+      shares: [{ path: 'cpu.usage' }, { path: 'state', label: 'State' }],
+      metrics: [{ metric: 'counter.value' }]
+    },
+    { id: 'Gone1', metrics: [{ metric: 'mem.rss', container: 'vrack2' }] }
+  ]
+}
+
+function dashboardData(over = {}) {
+  return {
+    service: 'svc-a',
+    hasDashboard: true,
+    valid: true,
+    dashboardPath: '/app/dashboards/svc-a.json',
+    problems: [],
+    warnings: [],
+    dashboard,
+    ...over
+  }
+}
+
+let calls
+let handlers
+
+function mockWindowV2(reply) {
+  calls = []
+  handlers = []
+  window.v2 = {
+    session: {
+      command: async (cmd, payload) => {
+        calls.push({ cmd, payload })
+        return typeof reply === 'function' ? reply(cmd, payload) : reply
+      },
+      channelSubscribe: async (service, device, channel) => {
+        calls.push({ cmd: 'channelSubscribe', payload: { service, device, channel } })
+        return { ok: true }
+      },
+      channelUnsubscribe: async (service, device, channel) => {
+        calls.push({ cmd: 'channelUnsubscribe', payload: { service, device, channel } })
+        return { ok: true }
+      },
+      on: (handler) => {
+        handlers.push(handler)
+        return () => {}
+      }
+    }
+  }
+}
+
+function chartCommand() {
+  return vi.fn(async () => ({ ok: true, data: { rows: [{ time: Math.floor(Date.now() / 1000), value: 5 }] } }))
+}
+
+function mountPanel(over = {}) {
+  const w = mount(ServiceDashboardPanel, {
+    props: {
+      sid: 'svc-a',
+      command: chartCommand(),
+      devices: over.devices ?? [{ id: 'Counter1' }, { id: 'Gone1' }],
+      run: over.run ?? true
+    }
+  })
+  return w
+}
+
+afterEach(() => {
+  delete window.v2
+})
+
+describe('ServiceDashboardPanel', () => {
+  it('empty status renders the empty state with the file path, not an error', async () => {
+    mockWindowV2({ ok: true, data: { service: 'svc-a', hasDashboard: false, valid: false, dashboardPath: '/app/dashboards/svc-a.json', problems: [], warnings: [], dashboard: null } })
+    const w = mountPanel()
+    await flushPromises()
+    expect(calls[0].cmd).toBe('serviceDashboard')
+    expect(calls[0].payload).toEqual({ service: 'svc-a' })
+    expect(w.find('.dash-empty').exists()).toBe(true)
+    expect(w.find('.dash-empty__path').text()).toContain('/app/dashboards/svc-a.json')
+    expect(w.find('.dash-panel__error').exists()).toBe(false)
+    expect(calls.some((c) => c.cmd === 'channelSubscribe')).toBe(false)
+    w.unmount()
+  })
+
+  it('invalid status renders the problems report as-is', async () => {
+    mockWindowV2({ ok: true, data: { service: 'svc-a', hasDashboard: true, valid: false, dashboardPath: null, problems: ['version must be 1'], warnings: ['legacy key ignored'], dashboard: null } })
+    const w = mountPanel()
+    await flushPromises()
+    expect(w.find('.dash-empty').exists()).toBe(false)
+    const problems = w.findAll('.dash-problems__section--problems .dash-problems__list li').map((l) => l.text())
+    expect(problems).toEqual(['version must be 1'])
+    const warnings = w.findAll('.dash-problems__section--warnings .dash-problems__list li').map((l) => l.text())
+    expect(warnings).toEqual(['legacy key ignored'])
+    expect(calls.some((c) => c.cmd === 'channelSubscribe')).toBe(false)
+    w.unmount()
+  })
+
+  it('error status shows the inline error and retry re-requests the dashboard', async () => {
+    mockWindowV2({ ok: false, error: 'MASTER_NO_ACCESS' })
+    const w = mountPanel()
+    await flushPromises()
+    expect(w.find('.dash-panel__error').text()).toContain('MASTER_NO_ACCESS')
+    expect(w.find('.dash-empty').exists()).toBe(false)
+    expect(w.find('.dash-panel__retry').exists()).toBe(true)
+    await w.find('.dash-panel__retry').trigger('click')
+    await flushPromises()
+    expect(calls.filter((c) => c.cmd === 'serviceDashboard')).toHaveLength(2)
+    w.unmount()
+  })
+
+  it('ready status joins render channels, renders blocks in order, feeds live shares and polls charts', async () => {
+    mockWindowV2((cmd) => (cmd === 'serviceDashboard' ? { ok: true, data: dashboardData({ warnings: ['metric not declared'] }) } : { ok: true, data: {} }))
+    const command = chartCommand()
+    const w = mount(ServiceDashboardPanel, { props: { sid: 'svc-a', command, devices: [{ id: 'Counter1' }], run: true } })
+    await flushPromises()
+
+    // Порядок блоков = порядок devices; заголовок — title||id.
+    expect(w.findAll('.dash-block__title').map((t) => t.text())).toEqual(['Counter', 'Gone1'])
+    expect(w.find('.dash-panel__subtitle').text()).toBe('Demo board')
+    // Warnings готового дашборда показываются отчётом.
+    expect(w.find('.dash-problems__section--warnings').exists()).toBe(true)
+
+    // Подписки на render-каналы всех блоков после attach.
+    const subs = calls.filter((c) => c.cmd === 'channelSubscribe')
+    expect(subs.map((s) => s.payload)).toEqual([
+      { service: 'svc-a', device: 'Counter1', channel: 'render' },
+      { service: 'svc-a', device: 'Gone1', channel: 'render' }
+    ])
+
+    // Live-значение прихода deviceShares; отсутствие пути — «Нет данных».
+    handlers[0]({ event: 'deviceShares', payload: { service: 'svc-a', device: 'Counter1', data: { cpu: { usage: 12.3456 }, state: 'run' } } })
+    await flushPromises()
+    const first = w.findAll('.dash-block')[0]
+    expect(first.findAll('.dash-share__label').map((l) => l.text())).toEqual(['cpu.usage', 'State'])
+    expect(first.findAll('.dash-share__value').map((v) => v.text())).toEqual(['12.346', 'run'])
+
+    // Графики: спецификация резолвера — метрика блока и платформенная метрика
+    // с устройством 'system' (сервис 'vrack2').
+    const metricCalls = command.mock.calls.filter((c) => c[0] === 'serviceDeviceMetric')
+    expect(metricCalls.some(([, p]) => p.service === 'svc-a' && p.device === 'Counter1' && p.metric === 'counter.value' && p.period === 'now-1h:now')).toBe(true)
+    expect(metricCalls.some(([, p]) => p.service === 'vrack2' && p.device === 'system' && p.metric === 'mem.rss')).toBe(true)
+    w.unmount()
+  })
+
+  it('a failing chart shows its own inline error without dropping the block', async () => {
+    mockWindowV2((cmd) => (cmd === 'serviceDashboard' ? { ok: true, data: dashboardData() } : { ok: true, data: {} }))
+    const command = vi.fn(async (cmd) =>
+      cmd === 'serviceDeviceMetric' ? { ok: false, error: 'no such metric' } : { ok: true, data: {} }
+    )
+    const w = mount(ServiceDashboardPanel, { props: { sid: 'svc-a', command, devices: [{ id: 'Counter1' }], run: true } })
+    await flushPromises()
+    const first = w.findAll('.dash-block')[0]
+    expect(first.find('.dash-metric-chart__error').text()).toContain('no such metric')
+    // Блок и его секция на месте — ошибка не уронила рендер.
+    expect(first.find('.dash-block__title').text()).toBe('Counter')
+    expect(w.findAll('.dash-block')).toHaveLength(2)
+    w.unmount()
+  })
+
+  it('blocks are greyed when the service is stopped or the device is unknown', async () => {
+    mockWindowV2((cmd) => (cmd === 'serviceDashboard' ? { ok: true, data: dashboardData() } : { ok: true, data: {} }))
+    const w = mount(ServiceDashboardPanel, { props: { sid: 'svc-a', command: chartCommand(), devices: [{ id: 'Counter1' }], run: true } })
+    await flushPromises()
+    let blocks = w.findAll('.dash-block')
+    expect(blocks[0].classes()).not.toContain('dash-block--dimmed')
+    expect(blocks[1].classes()).toContain('dash-block--dimmed')
+
+    await w.setProps({ run: false })
+    await flushPromises()
+    blocks = w.findAll('.dash-block')
+    expect(blocks.every((b) => b.classes().includes('dash-block--dimmed'))).toBe(true)
+    w.unmount()
+  })
+
+  it('unmount unsubscribes all render channels', async () => {
+    mockWindowV2((cmd) => (cmd === 'serviceDashboard' ? { ok: true, data: dashboardData() } : { ok: true, data: {} }))
+    const w = mountPanel()
+    await flushPromises()
+    expect(calls.filter((c) => c.cmd === 'channelSubscribe')).toHaveLength(2)
+    w.unmount()
+    await flushPromises()
+    expect(calls.filter((c) => c.cmd === 'channelUnsubscribe').map((c) => c.payload.device)).toEqual(['Counter1', 'Gone1'])
+    expect(calls.filter((c) => c.cmd === 'channelUnsubscribe').every((c) => c.payload.channel === 'render')).toBe(true)
+  })
+
+  it('changing sid disposes the old subscriptions and loads the new service', async () => {
+    mockWindowV2((cmd) => (cmd === 'serviceDashboard' ? { ok: true, data: dashboardData() } : { ok: true, data: {} }))
+    const w = mountPanel()
+    await flushPromises()
+    await w.setProps({ sid: 'svc-b' })
+    await flushPromises()
+    expect(calls.filter((c) => c.cmd === 'channelUnsubscribe').map((c) => c.payload)).toEqual([
+      { service: 'svc-a', device: 'Counter1', channel: 'render' },
+      { service: 'svc-a', device: 'Gone1', channel: 'render' }
+    ])
+    const loads = calls.filter((c) => c.cmd === 'serviceDashboard')
+    expect(loads[loads.length - 1].payload).toEqual({ service: 'svc-b' })
+    w.unmount()
+    await flushPromises()
+  })
+})

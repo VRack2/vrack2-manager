@@ -44,15 +44,17 @@ function onDeviceClick(d) {
   else emit('open-device-tab', d, 'info')
 }
 
-// Разделы сервиса: «Информация», «Ошибки» и «Журнал» доступны всегда — журнал
-// унифицирован на уровне платформы (команды мастера, история читается и на
-// остановленном сервисе). «Структура Сервиса» и «API Сервиса» — только пока
-// сервис запущен (внутренний API регистрируется на старте контейнера).
+// Разделы сервиса: «Информация», «Ошибки», «Журнал» и «Дашборд» доступны
+// всегда — журнал унифицирован на уровне платформы (команды мастера, история
+// читается и на остановленном сервисе), дашборд тоже читается командой
+// мастера. «Структура Сервиса» и «API Сервиса» — только пока сервис запущен
+// (внутренний API регистрируется на старте контейнера).
 const sections = computed(() => [
   { key: 'svc.information', icon: 'info', enabled: true },
   { key: 'svc.errors', icon: 'file', count: true, enabled: true },
   { key: 'svc.journal', icon: 'journal', enabled: true },
   { key: 'svc.aiverify', icon: 'warning', enabled: true },
+  { key: 'svc.dashboard', icon: 'activity', enabled: true },
   { key: 'svc.serviceStructure', icon: 'structure', enabled: props.run },
   { key: 'svc.serviceApi', icon: 'plug', enabled: props.run }
 ])

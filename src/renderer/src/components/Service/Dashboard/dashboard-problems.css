@@ -1,0 +1,43 @@
+/* DashboardProblems — отчёт проблем/предупреждений: проблемы красным, предупреждения жёлтым. */
+
+.dash-problems {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dash-problems__section {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.dash-problems__section--problems {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+.dash-problems__section--warnings {
+  background: var(--warn-soft);
+  border-color: var(--warn);
+}
+.dash-problems__title {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.dash-problems__section--problems .dash-problems__title {
+  color: var(--danger);
+}
+.dash-problems__section--warnings .dash-problems__title {
+  color: var(--warn);
+}
+.dash-problems__list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-dim);
+  word-break: break-word;
+}

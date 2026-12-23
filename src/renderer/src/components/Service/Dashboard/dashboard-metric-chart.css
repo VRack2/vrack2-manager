@@ -1,0 +1,11 @@
+/* DashboardMetricChart — график одной метрики дашборда; инлайн-ошибка запроса под графиком. */
+
+.dash-metric-chart {
+  min-width: 0;
+}
+.dash-metric-chart__error {
+  margin: 0 0 6px;
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}

@@ -5,6 +5,9 @@ const MAX_POINTS = 2000
 export class MetricFeed {
   constructor(command) {
     this.command = command
+    // Строка периода запроса вместо periodExpr(periodMs) — для дашборда, где
+    // период приходит из спецификации строкой и формату не подчиняется.
+    this.periodOverride = null
   }
 
   static periodExpr(ms) {
@@ -41,7 +44,7 @@ export class MetricFeed {
   }
 
   async load(periodMs) {
-    const period = MetricFeed.periodExpr(periodMs)
+    const period = this.periodOverride || MetricFeed.periodExpr(periodMs)
     const precision = MetricFeed.precision(periodMs)
     const results = await Promise.all(
       this.specs().map((s) =>

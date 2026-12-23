@@ -1,0 +1,73 @@
+<script setup>
+import { computed } from 'vue'
+import { DashboardMetricResolver } from '../../../stores/dashboard-metric-resolver.js'
+import DashboardShareCard from './DashboardShareCard.vue'
+import DashboardMetricChart from './DashboardMetricChart.vue'
+import './dashboard-device-block.css'
+
+// Блок одного устройства дашборда: заголовок (title||id), карточки live-shares
+// и графики метрик по спецификациям резолвера. Гашение (dimmed) решает
+// родитель по зеркалам состояния сервиса — здесь только класс.
+const props = defineProps({
+  block: { type: Object, required: true },
+  sid: { type: String, required: true },
+  shares: { type: Object, default: null },
+  dimmed: { type: Boolean, default: false },
+  command: { type: Function, required: true }
+})
+
+const resolver = new DashboardMetricResolver()
+
+const title = computed(() => {
+  const t = props.block && props.block.title
+  return (typeof t === 'string' && t.trim()) || (props.block && props.block.id) || ''
+})
+
+// Только пути-строки: кривая запись shares игнорируется.
+const shareList = computed(() => {
+  const list = props.block && Array.isArray(props.block.shares) ? props.block.shares : []
+  return list.filter((s) => s && typeof s.path === 'string' && s.path)
+})
+
+// Спецификации графика — порядок совпадает с block.metrics (метки индексируются).
+const metricSpecs = computed(() => resolver.resolveBlock(props.sid, props.block))
+const metricLabels = computed(() => {
+  const list = props.block && Array.isArray(props.block.metrics) ? props.block.metrics : []
+  return list.map((m) => {
+    if (!m || typeof m !== 'object') return ''
+    if (typeof m.label === 'string' && m.label) return m.label
+    return typeof m.metric === 'string' ? m.metric : ''
+  })
+})
+
+function shareValue(path) {
+  return props.shares ? props.shares.value(props.block.id, path) : null
+}
+</script>
+
+<template>
+  <section class="dash-block card" :class="{ 'dash-block--dimmed': dimmed }">
+    <header class="dash-block__head">
+      <h2 class="dash-block__title">{{ title }}</h2>
+    </header>
+
+    <div v-if="shareList.length" class="dash-block__shares">
+      <DashboardShareCard
+        v-for="s in shareList"
+        :key="s.path"
+        :label="s.label || s.path"
+        :value="shareValue(s.path)"
+      />
+    </div>
+
+    <div v-if="metricSpecs.length" class="dash-block__metrics">
+      <DashboardMetricChart
+        v-for="(spec, i) in metricSpecs"
+        :key="spec.service + '/' + spec.device + '/' + spec.metric"
+        :command="command"
+        :spec="spec"
+        :label="metricLabels[i] || ''"
+      />
+    </div>
+  </section>
+</template>
