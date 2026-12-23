@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { DeviceEventsFeed, MAX_EVENTS } from '../stores/device-events-feed.js'
+import { ChannelRegistry } from '../stores/channel-registry.js'
 
 let listeners
 function mockSession(handlers = {}) {
@@ -64,6 +65,24 @@ describe('DeviceEventsFeed', () => {
     expect(feed.state.targets).toEqual(['terminal'])
     expect(feed.state.shares).toEqual({ v: 1 })
     expect(feed.state.ready).toBe(true)
+  })
+
+  it('pull adopts inherited channels: chip-off really unsubscribes, no phantom subscribe', async () => {
+    const calls = []
+    mockSession({
+      subscribe: (s, d, t) => calls.push(['sub', s, d, t]),
+      unsubscribe: (s, d, t) => calls.push(['unsub', s, d, t]),
+    })
+    const registry = new ChannelRegistry()
+    const feed = new DeviceEventsFeed('s', 'd', registry)
+    await feed.pull()
+    expect(feed.state.targets).toEqual(['terminal'])
+    // Наследованный канал заявлен в реестре без вызова бэка.
+    expect(calls).toHaveLength(0)
+    await feed.setChannel('terminal', false)
+    expect(calls).toEqual([['unsub', 's', 'd', 'terminal']])
+    expect(feed.state.targets).toEqual([])
+    feed.detach()
   })
 
   it('setChannel toggles subscriptions and tracks targets locally', async () => {

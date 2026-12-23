@@ -1,16 +1,20 @@
 import { SessionEventFeed } from './session-event-feed.js'
 import { SessionBus } from './session-bus.js'
+import { channelRegistry } from './channel-registry.js'
 
 // Reactive-стор «Рабочих каналов» консоли (renderer-аналог Subscribes из
 // vrack2-manager): список активных подписок сессии, shares всех устройств и
 // общая лента событий этих каналов. Подписки живут в main (WebSocket только
 // там); стор зеркалирует push-ы 'deviceEvent'/'deviceShares'/'channelsChanged',
 // снимок session.channels() восстанавливает состояние при позднем заходе.
+// «Disconnect» — forceLeave реестра: канал реально уходит с платформы, но
+// живые потребители (панели устройств, дашборд) переподписываются.
 export const MAX_EVENTS = 300
 
 export class ChannelsFeed extends SessionEventFeed {
-  constructor() {
+  constructor(registry = channelRegistry()) {
     super(MAX_EVENTS)
+    this.registry = registry
   }
 
   extraState() {
@@ -47,10 +51,11 @@ export class ChannelsFeed extends SessionEventFeed {
 
   async unsubscribe(service, device, target) {
     if (!SessionBus.api('channelUnsubscribe')) return
-    const res = await SessionBus.call('channelUnsubscribe', service, device, target)
+    const res = await this.registry.forceLeave(service, device, target)
     if (!res || !res.ok) this.state.error = (res && res.error) || 'Канал недоступен'
     else this.state.error = null
-    // Удаление/обновление списка приходят push-ом 'channelsChanged'.
+    // Удаление/обновление списка приходят push-ом 'channelsChanged';
+    // реестр по нему переподпишет живых держателей снятого канала.
   }
 
   reset() {
