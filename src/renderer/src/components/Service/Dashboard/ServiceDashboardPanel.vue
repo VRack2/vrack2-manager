@@ -46,10 +46,22 @@ const dashboardTitle = computed(() => {
   return d && typeof d.title === 'string' && d.title ? d.title : ''
 })
 
-const knownDeviceIds = computed(() => new Set((props.devices || []).map((d) => d && d.id)))
+// Маппинг id устройства → тип (полный путь класса вида llm-proxy.LLMProvider)
+// из проп-структуры устройств; тот же источник для гашения неизвестных блоков.
+const deviceTypes = computed(() => {
+  const map = new Map()
+  for (const d of props.devices || []) {
+    if (d && d.id) map.set(d.id, typeof d.type === 'string' ? d.type : '')
+  }
+  return map
+})
 
 function isDimmed(block) {
-  return !props.run || !knownDeviceIds.value.has(block.id)
+  return !props.run || !deviceTypes.value.has(block.id)
+}
+
+function deviceType(id) {
+  return deviceTypes.value.get(id) || ''
 }
 
 /*
@@ -254,6 +266,7 @@ onBeforeUnmount(() => {
             :sid="sid"
             :shares="shares"
             :dimmed="isDimmed(b)"
+            :type="deviceType(b.id)"
             :command="command"
           />
         </div>

@@ -5,15 +5,17 @@ import DashboardShareCard from './DashboardShareCard.vue'
 import DashboardMetricCard from './DashboardMetricCard.vue'
 import './dashboard-device-block.css'
 
-// Карточка блока одного устройства дашборда: заголовок (title||id), карточки
-// live-shares и компактные карточки метрик по спецификациям резолвера.
-// Гашение (dimmed) решает родитель по зеркалам состояния сервиса — здесь
-// только класс. Тон спарклайна метрик чередуется по индексу (ok/accent).
+// Карточка блока одного устройства дашборда: заголовок (title||id), muted-строка
+// «id · тип устройства», карточки live-shares и компактные карточки метрик по
+// спецификациям резолвера. Гашение (dimmed) решает родитель по зеркалам
+// состояния сервиса — здесь только класс. Тон спарклайна метрик чередуется по
+// индексу (ok/accent).
 const props = defineProps({
   block: { type: Object, required: true },
   sid: { type: String, required: true },
   shares: { type: Object, default: null },
   dimmed: { type: Boolean, default: false },
+  type: { type: String, default: '' },
   command: { type: Function, required: true }
 })
 
@@ -22,6 +24,14 @@ const resolver = new DashboardMetricResolver()
 const title = computed(() => {
   const t = props.block && props.block.title
   return (typeof t === 'string' && t.trim()) || (props.block && props.block.id) || ''
+})
+
+// Мелкая строка под заголовком: реальный id блока · тип устройства из структуры
+// сервиса. Без типа (сервис остановлен/структура не загружена) — только id.
+const metaLine = computed(() => {
+  const id = (props.block && props.block.id) || ''
+  const type = typeof props.type === 'string' ? props.type.trim() : ''
+  return type ? `${id} · ${type}` : id
 })
 
 // Только пути-строки: кривая запись shares игнорируется.
@@ -51,6 +61,7 @@ function shareValue(path) {
     <header class="dash-block__head">
       <h2 class="dash-block__title">{{ title }}</h2>
     </header>
+    <p v-if="metaLine" class="dash-block__meta">{{ metaLine }}</p>
 
     <div v-if="shareList.length" class="dash-block__shares">
       <DashboardShareCard

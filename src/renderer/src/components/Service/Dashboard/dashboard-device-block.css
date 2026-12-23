@@ -24,6 +24,17 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Muted-строка под заголовком: «id · тип устройства» — одна строка с
+   усечением, чтобы не ломать компактность карточки. */
+.dash-block__meta {
+  margin: -4px 0 0;
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .dash-block__shares {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));

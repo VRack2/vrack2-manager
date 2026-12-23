@@ -181,6 +181,21 @@ describe('ServiceDashboardPanel', () => {
     w.unmount()
   })
 
+  it('blocks show the "id · type" meta line under the title; without a type — only the id', async () => {
+    mockWindowV2((cmd) => (cmd === 'serviceDashboard' ? { ok: true, data: dashboardData() } : { ok: true, data: {} }))
+    const w = mount(ServiceDashboardPanel, {
+      props: { sid: 'svc-a', command: chartCommand(), devices: [{ id: 'Counter1', type: 'llm-proxy.LLMProvider' }, { id: 'Gone1' }], run: true }
+    })
+    await flushPromises()
+    const blocks = w.findAll('.dash-block')
+    expect(blocks[0].find('.dash-block__meta').text()).toBe('Counter1 · llm-proxy.LLMProvider')
+    // Типа нет (устройство без type в структуре) — строка всё равно есть, только id;
+    // заголовок при пустом title совпадает с id.
+    expect(blocks[1].find('.dash-block__meta').text()).toBe('Gone1')
+    expect(blocks[1].find('.dash-block__title').text()).toBe('Gone1')
+    w.unmount()
+  })
+
   it('unmount unsubscribes all render channels', async () => {
     mockWindowV2((cmd) => (cmd === 'serviceDashboard' ? { ok: true, data: dashboardData() } : { ok: true, data: {} }))
     const w = mountPanel()
