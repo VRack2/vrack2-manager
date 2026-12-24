@@ -2,7 +2,7 @@
   "name": "vrack2-manager-tauri",
   "productName": "VRack2 Manager",
   "private": true,
-  "version": "0.1.3",
+  "version": "0.2.0",
   "type": "module",
   "description": "VRack2 connections manager: Tauri 2 shell + Rust backend",
   "scripts": {
