@@ -47,12 +47,71 @@ describe('DashboardTypeParser', () => {
     expect(parser.parse('gauge')).toEqual({ kind: 'auto' })
   })
 
-  it('unknown names and containers degrade to auto', () => {
+  it('unknown names degrade to auto', () => {
     expect(parser.parse('weird')).toEqual({ kind: 'auto' })
-    expect(parser.parse('Array<number>')).toEqual({ kind: 'auto' })
-    expect(parser.parse('Record<string,number>')).toEqual({ kind: 'auto' })
-    expect(parser.parse('{ key: number }')).toEqual({ kind: 'auto' })
     expect(parser.parse('string|number')).toEqual({ kind: 'auto' })
+    expect(parser.parse('gauge<0:100>extra')).toEqual({ kind: 'auto' })
+  })
+
+  it('parses containers with scalar inner types', () => {
+    expect(parser.parse('Array<number>')).toEqual({ kind: 'array', inner: { kind: 'number' } })
+    expect(parser.parse('array<discrete>')).toEqual({ kind: 'array', inner: { kind: 'discrete' } })
+    expect(parser.parse('Record<string,number>')).toEqual({ kind: 'record', inner: { kind: 'number' } })
+    expect(parser.parse('record<string, timestamp>')).toEqual({ kind: 'record', inner: { kind: 'timestamp' } })
+  })
+
+  it('parses object literals with typed fields', () => {
+    expect(parser.parse('{ name: string, at: timestamp }')).toEqual({
+      kind: 'object',
+      fields: [
+        { name: 'name', type: { kind: 'string' } },
+        { name: 'at', type: { kind: 'timestamp' } }
+      ]
+    })
+  })
+
+  it('parses nesting of arbitrary depth', () => {
+    expect(parser.parse('Array<Array<number>>')).toEqual({
+      kind: 'array',
+      inner: { kind: 'array', inner: { kind: 'number' } }
+    })
+    expect(parser.parse('Record<string, gauge<0:10:0:9>>')).toEqual({
+      kind: 'record',
+      inner: { kind: 'gauge', min: 0, max: 10, low: 0, high: 9 }
+    })
+    expect(parser.parse('Array<{ name: string, at: timestamp }>')).toEqual({
+      kind: 'array',
+      inner: {
+        kind: 'object',
+        fields: [
+          { name: 'name', type: { kind: 'string' } },
+          { name: 'at', type: { kind: 'timestamp' } }
+        ]
+      }
+    })
+    expect(parser.parse('Record<string, Record<string, number>>')).toEqual({
+      kind: 'record',
+      inner: { kind: 'record', inner: { kind: 'number' } }
+    })
+  })
+
+  it('malformed containers degrade to auto', () => {
+    expect(parser.parse('Array<')).toEqual({ kind: 'auto' })
+    expect(parser.parse('Array<number')).toEqual({ kind: 'auto' })
+    expect(parser.parse('Array<>')).toEqual({ kind: 'auto' })
+    expect(parser.parse('Array<number,string>')).toEqual({ kind: 'auto' })
+    expect(parser.parse('Record<number,number>')).toEqual({ kind: 'auto' })
+    expect(parser.parse('Record<string number>')).toEqual({ kind: 'auto' })
+    expect(parser.parse('Record<string,number')).toEqual({ kind: 'auto' })
+    expect(parser.parse('{ name: string')).toEqual({ kind: 'auto' })
+    expect(parser.parse('{ name string }')).toEqual({ kind: 'auto' })
+    expect(parser.parse('{}')).toEqual({ kind: 'auto' })
+  })
+
+  it('unknown inner name degrades the whole container to auto', () => {
+    expect(parser.parse('Array<weird>')).toEqual({ kind: 'auto' })
+    expect(parser.parse('Record<string, weird>')).toEqual({ kind: 'auto' })
+    expect(parser.parse('{ a: number, b: weird }')).toEqual({ kind: 'auto' })
   })
 
   it('empty, null and non-string input → auto', () => {

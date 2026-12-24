@@ -109,4 +109,51 @@ describe('DashboardShareCard', () => {
     expect(mountCard({ value: 1, weight: 'minor' }).classes()).toContain('dash-share--minor')
     expect(mountCard({ value: 1, weight: 'normal' }).classes()).not.toContain('dash-share--major')
   })
+
+  it('record of discrete renders key/lamp rows instead of JSON', () => {
+    const w = mountCard({ type: 'Record<string, discrete>', value: { fan: true, heat: true, pump: false } })
+    expect(w.find('.dash-share__value').text()).not.toContain('{')
+    const rows = w.findAll('.dash-share__row')
+    expect(rows).toHaveLength(3)
+    expect(rows[0].find('.dash-share__row__key').text()).toBe('fan:')
+    expect(rows[0].find('.dash-share__lamp').classes()).toContain('dash-share__lamp--on')
+    expect(rows[0].text()).toContain('true')
+    expect(rows[2].find('.dash-share__lamp').classes()).not.toContain('dash-share__lamp--on')
+    expect(rows[2].text()).toContain('false')
+  })
+
+  it('record of gauge renders values with unit and alert colour per row', () => {
+    const w = mountCard({
+      type: 'Record<string, gauge<0:10:0:9>>',
+      value: { boiler1: 4.4, boiler2: 9.5 },
+      unit: 'bar'
+    })
+    const rows = w.findAll('.dash-share__row')
+    expect(rows[0].find('.dash-share__row__key').text()).toBe('boiler1:')
+    expect(rows[0].text()).toContain('4.4bar')
+    expect(rows[0].classes()).not.toContain('dash-share__row--alert')
+    expect(rows[1].classes()).toContain('dash-share__row--alert')
+  })
+
+  it('array truncates to 4 rows with an «ещё N» remainder', () => {
+    const w = mountCard({ type: 'Array<number>', value: [41, 29, 10, 5, 3] })
+    expect(w.findAll('.dash-share__row:not(.dash-share__row--more)')).toHaveLength(4)
+    expect(w.find('.dash-share__row--more').text()).toBe('… ещё 1')
+  })
+
+  it('array of objects renders «name · time» rows', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(1700000000000)
+    const w = mountCard({
+      type: 'Array<{ name: string, at: timestamp }>',
+      value: [{ name: 'tick-133', at: 1700000000000 - 5000 }]
+    })
+    expect(w.find('.dash-share__row').text()).toBe('tick-133 · 5 сек назад')
+  })
+
+  it('container type with mismatching value degrades to auto', () => {
+    const w = mountCard({ type: 'Array<number>', value: 'run' })
+    expect(w.find('.dash-share__rows').exists()).toBe(false)
+    expect(w.find('.dash-share__value').text()).toBe('run')
+  })
 })

@@ -65,3 +65,38 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Контейнерные типы: компактный список пар/значений по строке на элемент,
+   без скролла — максимум 4 строки, остаток «… ещё N». */
+.dash-share__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: normal;
+  overflow: visible;
+}
+.dash-share__row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dash-share__row__key {
+  color: var(--text-dim);
+  margin-right: 4px;
+  flex: none;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dash-share__row--alert {
+  color: var(--danger);
+}
+.dash-share__row--more {
+  font-size: 11px;
+  color: var(--text-faint);
+}

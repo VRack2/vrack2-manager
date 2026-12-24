@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from '../../../composables/useI18n.js'
 import { DashboardTypeParser } from '../../../stores/dashboard-type-parser.js'
 import { DashboardValueFormat } from '../../../stores/dashboard-value-format.js'
+import { DashboardContainerFormat } from '../../../stores/dashboard-container-format.js'
 import { DashboardCounterRate } from '../../../stores/dashboard-counter-rate.js'
 import './dashboard-share-card.css'
 
@@ -14,7 +15,10 @@ import './dashboard-share-card.css'
 // Рассогласование type/данных деградирует в auto (формат по фактическому
 // JSON-типу). Counter показывает среднюю скорость событий между публикациями
 // render-канала («X/сек» + мелкое «последнее»); первый снимок — без скорости.
-// Discrete — лампа: if (value) зелёная, иначе красная.
+// Discrete — лампа: if (value) зелёная, иначе красная. Контейнеры
+// (Array/Record/объектный литерал) — список строк по внутреннему типу
+// (DashboardContainerFormat): максимум 4 строки, остаток «… ещё N»; при
+// несоответствии значения типу — деградация в auto.
 const props = defineProps({
   label: { type: String, required: true },
   value: { type: [String, Number, Boolean, Object, Array], default: null },
@@ -28,6 +32,7 @@ const { t } = useI18n()
 const parser = new DashboardTypeParser()
 const parsed = computed(() => parser.parse(props.type))
 const format = new DashboardValueFormat(t)
+const containerFormat = new DashboardContainerFormat(format, t)
 
 // Counter: приватная история предыдущего значения и времени его прихода.
 const counter = new DashboardCounterRate()
@@ -41,6 +46,15 @@ watch(
 )
 
 const missing = computed(() => props.value === null || props.value === undefined)
+
+// Контейнерный тип: строки по внутреннему типу или null (не контейнер либо
+// значение не совпало с типом — тогда рендерится auto-ветка).
+const container = computed(() => {
+  if (missing.value) return null
+  const kind = parsed.value.kind
+  if (kind !== 'array' && kind !== 'record' && kind !== 'object') return null
+  return containerFormat.build(props.value, parsed.value, props.unit)
+})
 
 // Нормальность gauge: значение вне порогов low/high — акцентный цвет.
 function gaugeAlert(value) {
@@ -102,7 +116,26 @@ const rootClass = computed(() => ({
 <template>
   <div class="dash-share card" :class="rootClass">
     <div class="dash-share__label">{{ label }}</div>
-    <div class="dash-share__value" :class="{ 'dash-share__value--alert': display.alert }">
+    <div v-if="container" class="dash-share__value dash-share__rows">
+      <div
+        v-for="(row, i) in container.rows"
+        :key="i"
+        class="dash-share__row"
+        :class="{ 'dash-share__row--alert': row.alert }"
+      >
+        <span v-if="row.key" class="dash-share__row__key">{{ row.key }}:</span>
+        <span
+          v-if="row.lamp"
+          class="dash-share__lamp"
+          :class="{ 'dash-share__lamp--on': row.lamp === 'on' }"
+        />
+        {{ row.text }}
+      </div>
+      <div v-if="container.hidden" class="dash-share__row dash-share__row--more">
+        {{ t('svc.dash.more', { n: container.hidden }) }}
+      </div>
+    </div>
+    <div v-else class="dash-share__value" :class="{ 'dash-share__value--alert': display.alert }">
       <span
         v-if="display.lamp !== null"
         class="dash-share__lamp"
