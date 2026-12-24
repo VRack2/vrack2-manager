@@ -3,6 +3,8 @@ import { computed, shallowRef } from 'vue'
 import { useI18n } from '../../../composables/useI18n.js'
 import { useMetrics } from '../../../composables/useMetrics.js'
 import { DashboardMetricFeed } from '../../../stores/dashboard-metric-feed.js'
+import { DashboardTypeParser } from '../../../stores/dashboard-type-parser.js'
+import { DashboardValueFormat } from '../../../stores/dashboard-value-format.js'
 import DashboardSparkline from './DashboardSparkline.vue'
 import './dashboard-metric-card.css'
 
@@ -13,14 +15,28 @@ import './dashboard-metric-card.css'
 // карточки остаётся внутри неё и не роняет блок. Новых запросов нет: данные —
 // те же точки DashboardMetricFeed. Период запроса — строка спецификации; окно
 // — её же длина, если строка разбирается, иначе дефолт useMetrics (6 часов).
+//
+// Опции стандарта дашбордов: counter — основным числом показывается инкремент
+// за период (разница последней и первой точки, подпись «за период» мелким),
+// gauge — цвет нормальности по порогам low/high (вне нормы — акцентный),
+// unit — суффикс/формат (bytes/ms/прочее) для всех чисел карточки, weight —
+// визуальный акцент --major/--minor (порядок не трогает). Без опций —
+// прежнее компактное форматирование.
 const props = defineProps({
   command: { type: Function, required: true },
   spec: { type: Object, required: true },
   label: { type: String, default: '' },
-  tone: { type: String, default: 'ok' }
+  tone: { type: String, default: 'ok' },
+  type: { type: String, default: '' },
+  unit: { type: String, default: '' },
+  weight: { type: String, default: 'normal' }
 })
 
 const { t } = useI18n()
+
+const parser = new DashboardTypeParser()
+const parsed = computed(() => parser.parse(props.type))
+const format = new DashboardValueFormat(t)
 
 function periodToMs(expr) {
   const m = /^now-(\d+)([mhd]):now$/i.exec(String(expr || ''))
@@ -61,6 +77,48 @@ const stats = computed(() => {
   return { current: nums[nums.length - 1], min, max, avg: sum / nums.length }
 })
 
+// Counter: инкремент за период — разница последней и первой точки.
+const counterDelta = computed(() => {
+  const nums = values.value.filter((v) => v !== null)
+  if (!nums.length) return null
+  return nums[nums.length - 1] - nums[0]
+})
+
+// Число с unit (bytes/ms/суффикс) либо прежнее компактное форматирование:
+// unit применяется только когда он задан и значение числовое.
+function displayNumber(v) {
+  const unit = typeof props.unit === 'string' ? props.unit.trim() : ''
+  if (unit) {
+    const withUnit = format.number(v, unit)
+    if (withUnit !== null) return withUnit
+  }
+  return formatValue(v)
+}
+
+const mainText = computed(() => {
+  if (!stats.value) return '—'
+  if (parsed.value.kind === 'counter') return displayNumber(counterDelta.value)
+  return displayNumber(stats.value.current)
+})
+
+const note = computed(() => {
+  if (parsed.value.kind === 'counter' && stats.value) return t('svc.dash.overPeriod')
+  return ''
+})
+
+// Gauge: значение вне порогов low/high — акцентный цвет.
+const gaugeAlert = computed(() => {
+  const p = parsed.value
+  if (p.kind !== 'gauge' || !stats.value || p.low === null || p.high === null) return false
+  const v = stats.value.current
+  return v < p.low || v > p.high
+})
+
+const rootClass = computed(() => ({
+  'dash-metric--major': props.weight === 'major',
+  'dash-metric--minor': props.weight === 'minor'
+}))
+
 // Компактное форматирование: целые как есть, дробные не более 2 знаков,
 // большие числа — сокращения k/M/G (12.4k, 3M).
 function formatValue(v) {
@@ -79,17 +137,21 @@ function abbreviate(n) {
 </script>
 
 <template>
-  <div class="dash-metric card">
+  <div class="dash-metric card" :class="rootClass">
     <div class="dash-metric__label" :title="title">{{ title }}</div>
-    <div class="dash-metric__value" :class="{ 'dash-metric__value--empty': !stats }">
-      {{ stats ? formatValue(stats.current) : '—' }}
+    <div
+      class="dash-metric__value"
+      :class="{ 'dash-metric__value--empty': !stats, 'dash-metric__value--alert': gaugeAlert }"
+    >
+      {{ mainText }}
     </div>
+    <div v-if="note" class="dash-metric__note">{{ note }}</div>
     <p v-if="metrics.state.error" class="dash-metric__error">
       {{ t('svc.dash.chartError') }}: {{ metrics.state.error }}
     </p>
     <div v-if="stats" class="dash-metric__stats">
-      {{ t('svc.dash.min') }} {{ formatValue(stats.min) }} · {{ t('svc.dash.max') }}
-      {{ formatValue(stats.max) }} · {{ t('svc.dash.avg') }} {{ formatValue(stats.avg) }}
+      {{ t('svc.dash.min') }} {{ displayNumber(stats.min) }} · {{ t('svc.dash.max') }}
+      {{ displayNumber(stats.max) }} · {{ t('svc.dash.avg') }} {{ displayNumber(stats.avg) }}
     </div>
     <DashboardSparkline :values="values" :tone="tone" />
   </div>

@@ -71,4 +71,70 @@ describe('DashboardMetricCard', () => {
     expect(w.find('.dash-metric__label').text()).toBe('Counter')
     w.unmount()
   })
+
+  it('counter shows the increment over the period as the main number with a small note', async () => {
+    const w = mountCard(commandReturning(rowsFor([10, 30, 70])), { type: 'counter' })
+    await flushPromises()
+    // Инкремент за период = разница последней и первой точки: 70 − 10 = 60.
+    expect(w.find('.dash-metric__value').text()).toBe('60')
+    expect(w.find('.dash-metric__note').text()).toBe('за период')
+    // Спарклайн — те же точки.
+    expect(w.find('.dash-spark__svg polyline').exists()).toBe(true)
+    w.unmount()
+  })
+
+  it('counter without points shows an empty card without the note', async () => {
+    const w = mountCard(commandReturning([]), { type: 'counter' })
+    await flushPromises()
+    expect(w.find('.dash-metric__value').text()).toBe('—')
+    expect(w.find('.dash-metric__note').exists()).toBe(false)
+    w.unmount()
+  })
+
+  it('gauge colours the current value only when out of the low/high thresholds', async () => {
+    const inside = mountCard(commandReturning(rowsFor([50])), { type: 'gauge<0:100:20:80>' })
+    await flushPromises()
+    expect(inside.find('.dash-metric__value').text()).toBe('50')
+    expect(inside.find('.dash-metric__value').classes()).not.toContain('dash-metric__value--alert')
+    inside.unmount()
+
+    const outside = mountCard(commandReturning(rowsFor([90])), { type: 'gauge<0:100:20:80>' })
+    await flushPromises()
+    expect(outside.find('.dash-metric__value').classes()).toContain('dash-metric__value--alert')
+    outside.unmount()
+
+    const noThresholds = mountCard(commandReturning(rowsFor([500])), { type: 'gauge<0:100>' })
+    await flushPromises()
+    expect(noThresholds.find('.dash-metric__value').classes()).not.toContain('dash-metric__value--alert')
+    noThresholds.unmount()
+  })
+
+  it('unit formats the main number and the stats row like shares', async () => {
+    const w = mountCard(commandReturning(rowsFor([1536, 2048])), { unit: 'bytes' })
+    await flushPromises()
+    expect(w.find('.dash-metric__value').text()).toBe('2 KiB')
+    const stats = w.find('.dash-metric__stats').text()
+    expect(stats).toContain('1.5 KiB')
+    expect(stats).toContain('2 KiB')
+    w.unmount()
+  })
+
+  it('unknown type degrades to the previous compact formatting', async () => {
+    const w = mountCard(commandReturning(rowsFor([12400])), { type: 'weird' })
+    await flushPromises()
+    expect(w.find('.dash-metric__value').text()).toBe('12.4k')
+    w.unmount()
+  })
+
+  it('weight adds visual accent classes to the card', async () => {
+    const major = mountCard(commandReturning(rowsFor([5])), { weight: 'major' })
+    await flushPromises()
+    expect(major.classes()).toContain('dash-metric--major')
+    major.unmount()
+
+    const minor = mountCard(commandReturning(rowsFor([5])), { weight: 'minor' })
+    await flushPromises()
+    expect(minor.classes()).toContain('dash-metric--minor')
+    minor.unmount()
+  })
 })

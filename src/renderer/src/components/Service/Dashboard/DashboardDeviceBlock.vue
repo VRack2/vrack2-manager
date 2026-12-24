@@ -10,16 +10,35 @@ import './dashboard-device-block.css'
 // спецификациям резолвера. Гашение (dimmed) решает родитель по зеркалам
 // состояния сервиса — здесь только класс. Тон спарклайна метрик чередуется по
 // индексу (ok/accent).
+// Опции стандарта: weight блока (проп weight) задаётся всем его элементам,
+// weight элемента переопределяет; невалидный — normal. type/unit элементов
+// пробрасываются в карточки shares и метрик.
 const props = defineProps({
   block: { type: Object, required: true },
   sid: { type: String, required: true },
   shares: { type: Object, default: null },
   dimmed: { type: Boolean, default: false },
   type: { type: String, default: '' },
+  weight: { type: String, default: '' },
   command: { type: Function, required: true }
 })
 
 const resolver = new DashboardMetricResolver()
+
+const WEIGHTS = new Set(['major', 'normal', 'minor'])
+
+// Резолв веса: элемент переопределяет блок; невалидное значение — normal.
+function resolveWeight(item) {
+  for (const w of [item && item.weight, props.weight]) {
+    if (typeof w === 'string' && WEIGHTS.has(w)) return w
+  }
+  return 'normal'
+}
+
+// Опциональные строки стандарта (type/unit): всё остальное — пустая строка.
+function stringOption(value) {
+  return typeof value === 'string' ? value : ''
+}
 
 const title = computed(() => {
   const t = props.block && props.block.title
@@ -51,6 +70,15 @@ const metricLabels = computed(() => {
   })
 })
 
+// Опции метрик (type/unit/weight) — тот же порядок, что metricSpecs/метки.
+const metricOptions = computed(() => {
+  const list = props.block && Array.isArray(props.block.metrics) ? props.block.metrics : []
+  return metricSpecs.value.map((_, i) => {
+    const m = list[i] && typeof list[i] === 'object' ? list[i] : {}
+    return { type: stringOption(m.type), unit: stringOption(m.unit), weight: resolveWeight(m) }
+  })
+})
+
 function shareValue(path) {
   return props.shares ? props.shares.value(props.block.id, path) : null
 }
@@ -69,6 +97,9 @@ function shareValue(path) {
         :key="s.path"
         :label="s.label || s.path"
         :value="shareValue(s.path)"
+        :type="stringOption(s.type)"
+        :unit="stringOption(s.unit)"
+        :weight="resolveWeight(s)"
       />
     </div>
 
@@ -80,6 +111,9 @@ function shareValue(path) {
         :spec="spec"
         :label="metricLabels[i] || ''"
         :tone="i % 2 === 0 ? 'ok' : 'accent'"
+        :type="metricOptions[i].type"
+        :unit="metricOptions[i].unit"
+        :weight="metricOptions[i].weight"
       />
     </div>
   </section>

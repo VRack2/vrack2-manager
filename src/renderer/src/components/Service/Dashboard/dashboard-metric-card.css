@@ -48,3 +48,27 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Weight-акценты (элемент переопределяет блок): major — крупнее, minor —
+   бледнее и тише. Порядок отображения не меняется. */
+.dash-metric--major .dash-metric__value {
+  font-size: 26px;
+}
+.dash-metric--minor .dash-metric__value {
+  font-size: 17px;
+  color: var(--text-dim);
+}
+
+/* Gauge: значение вне порогов low/high — акцентный цвет. */
+.dash-metric__value--alert {
+  color: var(--danger);
+}
+
+/* Counter: мелкая подпись «за период» под основным числом. */
+.dash-metric__note {
+  font-size: 10px;
+  color: var(--text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

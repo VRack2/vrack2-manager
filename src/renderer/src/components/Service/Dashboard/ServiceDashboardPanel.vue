@@ -267,6 +267,7 @@ onBeforeUnmount(() => {
             :shares="shares"
             :dimmed="isDimmed(b)"
             :type="deviceType(b.id)"
+            :weight="b.weight"
             :command="command"
           />
         </div>

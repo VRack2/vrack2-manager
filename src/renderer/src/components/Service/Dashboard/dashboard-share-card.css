@@ -27,3 +27,41 @@
   font-weight: 400;
   color: var(--text-faint);
 }
+
+/* Weight-акценты (элемент переопределяет блок): major — крупнее и контрастнее,
+   minor — бледнее и тише. Порядок отображения не меняется. */
+.dash-share--major .dash-share__value {
+  font-size: 19px;
+}
+.dash-share--minor .dash-share__value {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+
+/* Discrete: статусная лампа перед значением — if (value) зелёная, иначе красная. */
+.dash-share__lamp {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+.dash-share__lamp--on {
+  background: var(--ok);
+}
+
+/* Gauge: значение вне порогов low/high — акцентный цвет. */
+.dash-share__value--alert {
+  color: var(--danger);
+}
+
+/* Counter: мелкая строка «последнее» под значением скорости. */
+.dash-share__note {
+  font-size: 10px;
+  color: var(--text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

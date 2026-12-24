@@ -296,4 +296,38 @@ describe('ServiceDashboardPanel', () => {
     w.unmount()
     await flushPromises()
   })
+
+  it('block weight is inherited by its elements and element weight overrides it; type/unit reach the cards', async () => {
+    const board = {
+      version: 1,
+      devices: [
+        {
+          id: 'Counter1',
+          title: 'Counter',
+          weight: 'major',
+          shares: [{ path: 'state', type: 'discrete' }, { path: 'flag', weight: 'minor' }],
+          metrics: [{ metric: 'counter.value', type: 'counter', unit: '%' }]
+        }
+      ]
+    }
+    mockWindowV2((cmd) => (cmd === 'serviceDashboard' ? { ok: true, data: dashboardData({ dashboard: board }) } : { ok: true, data: {} }))
+    const w = mount(ServiceDashboardPanel, { props: { sid: 'svc-a', command: chartCommand(), devices: [{ id: 'Counter1' }], run: true } })
+    await flushPromises()
+
+    handlers[0]({ event: 'deviceShares', payload: { service: 'svc-a', device: 'Counter1', data: { state: true, flag: 'x' } } })
+    await flushPromises()
+
+    const first = w.findAll('.dash-block')[0]
+    const shares = first.findAll('.dash-share')
+    // Share без своего weight наследует блочный major; element-ный minor переопределяет.
+    expect(shares[0].classes()).toContain('dash-share--major')
+    expect(shares[0].find('.dash-share__lamp').exists()).toBe(true)
+    expect(shares[0].find('.dash-share__lamp').classes()).toContain('dash-share__lamp--on')
+    expect(shares[1].classes()).toContain('dash-share--minor')
+
+    // Метрика-counter: инкремент за период основным числом с мелкой подписью.
+    const metric = first.find('.dash-metric')
+    expect(metric.find('.dash-metric__note').text()).toBe('за период')
+    w.unmount()
+  })
 })
