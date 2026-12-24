@@ -15,7 +15,7 @@
    minor — тусклее (полупрозрачный --border); normal/без веса — базовый
    --border из общего шелла .card. Двойной класс перебивает .card. */
 .dash-block.dash-block--major {
-  border-color: color-mix(in srgb, var(--border) 50%, var(--text));
+  border-color: color-mix(in srgb, var(--border) 75%, var(--text));
 }
 .dash-block.dash-block--minor {
   border-color: color-mix(in srgb, var(--border) 65%, transparent);

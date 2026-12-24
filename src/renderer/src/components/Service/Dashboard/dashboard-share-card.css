@@ -42,7 +42,7 @@
    (color-mix --border с --text), minor тусклее (color-mix с transparent);
    normal/без веса — базовый --border из .card. */
 .dash-share.dash-share--major {
-  border-color: color-mix(in srgb, var(--border) 50%, var(--text));
+  border-color: color-mix(in srgb, var(--border) 75%, var(--text));
 }
 .dash-share.dash-share--minor {
   border-color: color-mix(in srgb, var(--border) 65%, transparent);
