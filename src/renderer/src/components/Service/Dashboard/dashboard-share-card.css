@@ -39,22 +39,28 @@
   color: var(--text-dim);
 }
 
-/* Discrete (скалярный): статус-чип-пилюля «● метка» по центру блока
-   значения — отдельного label-элемента нет, метка живёт внутри чипа. */
+/* Discrete (скалярный): статус-чип-пилюля растянутая на всю ширину блока
+   значения — отдельного label-элемента нет, метка живёт внутри чипа. Метка
+   прижата к левому краю, лампа у правого: «метка ————————— ●». */
 .dash-share__value--chip {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
 }
 .dash-share__chip {
-  display: inline-flex;
+  display: flex;
+  width: 100%;
   align-items: center;
+  justify-content: flex-start;
   gap: 6px;
   border-radius: 999px;
-  padding: 2px 10px;
+  padding: 4px 10px;
   font-size: 12px;
   font-weight: 500;
   color: var(--text);
   background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+.dash-share__chip .dash-share__lamp {
+  margin-left: auto;
 }
 .dash-share__chip--on {
   background: color-mix(in srgb, var(--ok) 12%, transparent);

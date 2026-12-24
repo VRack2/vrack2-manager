@@ -6,6 +6,13 @@ function mountCard(over = {}) {
   return mount(DashboardShareCard, { props: { label: 'L', value: null, ...over } })
 }
 
+// happy-dom не применяет импортируемый CSS — правила чипа проверяем по
+// исходнику dashboard-share-card.css.
+function cssRuleBody(css, selector) {
+  const match = css.match(new RegExp(`${selector.replace(/\./g, '\\.')}\\s*\\{([^}]*)\\}`))
+  return match ? match[1] : ''
+}
+
 afterEach(() => {
   vi.useRealTimers()
 })
@@ -90,6 +97,28 @@ describe('DashboardShareCard', () => {
     const noLabel = mountCard({ label: '', type: 'discrete', value: true })
     expect(noLabel.find('.dash-share__chip__text').exists()).toBe(false)
     expect(noLabel.find('.dash-share__chip').find('.dash-share__lamp').exists()).toBe(true)
+  })
+
+  it('discrete chip spans the value block: full width, label left, lamp right', async () => {
+    const { readFileSync } = await import('node:fs')
+    // import.meta.url в happy-dom не file:, vitest запускается из корня проекта.
+    const shareCardCss = readFileSync(
+      'src/renderer/src/components/Service/Dashboard/dashboard-share-card.css',
+      'utf8'
+    )
+    // Чип растянут на всю ширину блока значения, метка прижата влево…
+    const chip = cssRuleBody(shareCardCss, '.dash-share__chip')
+    expect(chip).toContain('width: 100%')
+    expect(chip).toContain('display: flex')
+    expect(chip).toContain('justify-content: flex-start')
+    const wrapper = cssRuleBody(shareCardCss, '.dash-share__value--chip')
+    expect(wrapper).toContain('justify-content: flex-start')
+    // …лампа отодвинута вправо: «метка ————————— ●».
+    expect(cssRuleBody(shareCardCss, '.dash-share__chip .dash-share__lamp')).toContain(
+      'margin-left: auto'
+    )
+    // Фон по состоянию — на весь чип.
+    expect(cssRuleBody(shareCardCss, '.dash-share__chip--on')).toContain('color-mix')
   })
 
   it('timestamp renders relative time; non-numeric data degrades to auto', () => {

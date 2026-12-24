@@ -18,9 +18,10 @@ import './dashboard-share-card.css'
 // render-канала («X/сек» + мелкое «последнее»); первый снимок — без скорости.
 // Gauge — виджет DashboardGauge (значение с unit и видимая шкала min..max:
 // заполнение до значения, сегмент нормы low..high; вне нормы — danger).
-// Discrete — статус-чип-пилюля «● метка» по центру блока значения: лампа
-// (on — зелёная, off — красная) слева, метка внутри чипа, отдельного
-// label-элемента нет (пустая метка — чип только с лампой). Контейнеры
+// Discrete — статус-чип-пилюля на всю ширину блока значения: метка прижата
+// к левому краю, лампа (on — зелёная, off — красная) у правого — по аналогии
+// с discrete-строками контейнеров; отдельного label-элемента нет (пустая
+// метка — чип только с лампой). Контейнеры
 // (Array/Record/объектный литерал) — список строк-таблиц по внутреннему типу
 // (DashboardContainerFormat): у текстовых строк ключ растянут слева, значение
 // прижато вправо; discrete-строки — ключ слева, лампа у правого края без
@@ -166,11 +167,11 @@ const rootClass = computed(() => ({
         class="dash-share__chip"
         :class="display.lamp === 'on' ? 'dash-share__chip--on' : 'dash-share__chip--off'"
       >
+        <span v-if="label" class="dash-share__chip__text">{{ label }}</span>
         <span
           class="dash-share__lamp"
           :class="{ 'dash-share__lamp--on': display.lamp === 'on' }"
         />
-        <span v-if="label" class="dash-share__chip__text">{{ label }}</span>
       </span>
     </div>
     <div v-else class="dash-share__value">
