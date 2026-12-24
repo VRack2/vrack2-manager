@@ -2,13 +2,15 @@
 // Закрытый словарь имён: примитивы string|number|boolean (как есть), семантика
 // discrete|timestamp|counter, число со шкалой gauge<min:max[:low[:high]]>
 // (слотов 2 или 4; low/high — пороги нормы, пустой слот в 4-slot-форме —
-// граница шкалы). Контейнеры любой вложенности:
+// граница шкалы; lowSet/highSet — слот заполнен явно, пустой слот даёт
+// значение границы без явного порога). Контейнеры любой вложенности:
 // Array<T>, Record<string,T> (первый аргумент — литерал string) и объектный
 // литерал { key: T, ... }. Дескриптор: { kind: 'auto' } | { kind, min, max,
-// low, high } (gauge) | { kind: 'array'|'record', inner } | { kind: 'object',
-// fields: [{ name, type }] }. Имена распознаются без учёта регистра, аргументы
-// gauge — числа (минусы и дроби допустимы). Мусор, кривые скобки, неизвестное
-// имя (в том числе внутри контейнера — тогда весь контейнер) → auto.
+// low, high, lowSet, highSet } (gauge) | { kind: 'array'|'record', inner } |
+// { kind: 'object', fields: [{ name, type }] }. Имена распознаются без учёта
+// регистра, аргументы gauge — числа (минусы и дроби допустимы). Мусор, кривые
+// скобки, неизвестное имя (в том числе внутри контейнера — тогда весь
+// контейнер) → auto.
 export class DashboardTypeParser {
   static NAMES = new Set(['string', 'number', 'boolean', 'discrete', 'timestamp', 'counter'])
 
@@ -66,6 +68,7 @@ export class DashboardTypeParser {
 
   // gauge<min:max> | gauge<min:max:low:high>; содержимое без вложенных скобок.
   // Пустой low/high в 4 слотах — граница шкалы (low → min, high → max);
+  // lowSet/highSet показывают, задан ли порог явно (пустой слот — нет);
   // нечисловые заполненные слоты и 1/3 слота → null.
   #gauge(state) {
     if (!this.#eat(state, '<')) return null
@@ -78,7 +81,15 @@ export class DashboardTypeParser {
     const scale = slots.slice(0, 2).map((s) => (s === '' ? NaN : Number(s)))
     if (scale.some((n) => !Number.isFinite(n))) return null
     if (slots.length === 2) {
-      return { kind: 'gauge', min: scale[0], max: scale[1], low: null, high: null }
+      return {
+        kind: 'gauge',
+        min: scale[0],
+        max: scale[1],
+        low: null,
+        high: null,
+        lowSet: false,
+        highSet: false
+      }
     }
     for (const s of [slots[2], slots[3]]) {
       if (s !== '' && !Number.isFinite(Number(s))) return null
@@ -88,7 +99,9 @@ export class DashboardTypeParser {
       min: scale[0],
       max: scale[1],
       low: slots[2] === '' ? scale[0] : Number(slots[2]),
-      high: slots[3] === '' ? scale[1] : Number(slots[3])
+      high: slots[3] === '' ? scale[1] : Number(slots[3]),
+      lowSet: slots[2] !== '',
+      highSet: slots[3] !== ''
     }
   }
 

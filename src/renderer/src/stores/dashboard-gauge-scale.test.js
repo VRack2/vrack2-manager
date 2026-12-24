@@ -33,4 +33,18 @@ describe('DashboardGaugeScale', () => {
     expect(scale.normZone(3, 3, 0, 10)).toEqual({ left: 30, width: 0 })
     expect(scale.normZone(0, 10, 5, 5)).toBeNull()
   })
+
+  it('threshold returns the threshold position in percent, clipped to the track', () => {
+    expect(scale.threshold(9, 0, 10)).toBe(90)
+    expect(scale.threshold(0, 0, 10)).toBe(0)
+    expect(scale.threshold(10, 0, 10)).toBe(100)
+    expect(scale.threshold(-5, 0, 10)).toBe(0)
+    expect(scale.threshold(14, 0, 10)).toBe(100)
+    expect(scale.threshold(5, -10, 10)).toBe(75)
+  })
+
+  it('threshold is null on a non-finite threshold or a degenerate track', () => {
+    expect(scale.threshold(null, 0, 10)).toBeNull()
+    expect(scale.threshold(5, 5, 5)).toBeNull()
+  })
 })

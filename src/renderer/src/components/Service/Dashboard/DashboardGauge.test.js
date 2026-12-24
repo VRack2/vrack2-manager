@@ -56,4 +56,51 @@ describe('DashboardGauge', () => {
     expect(w.find('.dash-gauge__track').exists()).toBe(true)
     expect(w.find('.dash-gauge__fill').attributes('style')).toContain('width: 50%')
   })
+
+  it('draws a red tick at every explicitly set threshold', () => {
+    const w = mountGauge({
+      descriptor: { kind: 'gauge', min: 0, max: 10, low: 0, high: 9, lowSet: true, highSet: true }
+    })
+    const ticks = w.findAll('.dash-gauge__tick')
+    expect(ticks.length).toBe(2)
+    expect(ticks[0].attributes('style')).toContain('left: 0%')
+    expect(ticks[1].attributes('style')).toContain('left: 90%')
+  })
+
+  it('draws no tick for an empty low slot at the scale edge', () => {
+    const w = mountGauge({
+      descriptor: { kind: 'gauge', min: 0, max: 10, low: 0, high: 9, lowSet: false, highSet: true }
+    })
+    const ticks = w.findAll('.dash-gauge__tick')
+    expect(ticks.length).toBe(1)
+    expect(ticks[0].attributes('style')).toContain('left: 90%')
+  })
+
+  it('draws a single tick for an explicitly set low threshold', () => {
+    const w = mountGauge({
+      descriptor: { kind: 'gauge', min: 0, max: 10, low: 3, high: 10, lowSet: true, highSet: false }
+    })
+    const ticks = w.findAll('.dash-gauge__tick')
+    expect(ticks.length).toBe(1)
+    expect(ticks[0].attributes('style')).toContain('left: 30%')
+  })
+
+  it('draws no ticks without thresholds', () => {
+    const w = mountGauge({
+      descriptor: { kind: 'gauge', min: 0, max: 100, low: null, high: null, lowSet: false, highSet: false }
+    })
+    expect(w.findAll('.dash-gauge__tick').length).toBe(0)
+  })
+
+  it('compact variant keeps the threshold ticks', () => {
+    const w = mountGauge({
+      compact: true,
+      descriptor: { kind: 'gauge', min: 0, max: 10, low: 0, high: 9, lowSet: true, highSet: true }
+    })
+    expect(w.classes()).toContain('dash-gauge--compact')
+    const ticks = w.findAll('.dash-gauge__tick')
+    expect(ticks.length).toBe(2)
+    expect(ticks[0].attributes('style')).toContain('left: 0%')
+    expect(ticks[1].attributes('style')).toContain('left: 90%')
+  })
 })

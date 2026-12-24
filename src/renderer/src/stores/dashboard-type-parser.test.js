@@ -22,7 +22,15 @@ describe('DashboardTypeParser', () => {
   })
 
   it('parses gauge with 2 slots (scale only, no thresholds)', () => {
-    expect(parser.parse('gauge<0:100>')).toEqual({ kind: 'gauge', min: 0, max: 100, low: null, high: null })
+    expect(parser.parse('gauge<0:100>')).toEqual({
+      kind: 'gauge',
+      min: 0,
+      max: 100,
+      low: null,
+      high: null,
+      lowSet: false,
+      highSet: false
+    })
   })
 
   it('parses gauge with 4 slots including negatives and fractions', () => {
@@ -31,7 +39,9 @@ describe('DashboardTypeParser', () => {
       min: -10,
       max: 50,
       low: 0,
-      high: 40.5
+      high: 40.5,
+      lowSet: true,
+      highSet: true
     })
   })
 
@@ -44,10 +54,34 @@ describe('DashboardTypeParser', () => {
     expect(parser.parse('gauge<0:10:x:9>')).toEqual({ kind: 'auto' })
   })
 
-  it('empty low/high slot in a 4-slot gauge defaults to the scale edge', () => {
-    expect(parser.parse('gauge<0:10::9>')).toEqual({ kind: 'gauge', min: 0, max: 10, low: 0, high: 9 })
-    expect(parser.parse('gauge<0:10:2:>')).toEqual({ kind: 'gauge', min: 0, max: 10, low: 2, high: 10 })
-    expect(parser.parse('gauge<0:10::>')).toEqual({ kind: 'gauge', min: 0, max: 10, low: 0, high: 10 })
+  it('empty low/high slot in a 4-slot gauge defaults to the scale edge, not set', () => {
+    expect(parser.parse('gauge<0:10::9>')).toEqual({
+      kind: 'gauge',
+      min: 0,
+      max: 10,
+      low: 0,
+      high: 9,
+      lowSet: false,
+      highSet: true
+    })
+    expect(parser.parse('gauge<0:10:2:>')).toEqual({
+      kind: 'gauge',
+      min: 0,
+      max: 10,
+      low: 2,
+      high: 10,
+      lowSet: true,
+      highSet: false
+    })
+    expect(parser.parse('gauge<0:10::>')).toEqual({
+      kind: 'gauge',
+      min: 0,
+      max: 10,
+      low: 0,
+      high: 10,
+      lowSet: false,
+      highSet: false
+    })
   })
 
   it('bare gauge without brackets is unknown → auto', () => {
@@ -84,7 +118,7 @@ describe('DashboardTypeParser', () => {
     })
     expect(parser.parse('Record<string, gauge<0:10:0:9>>')).toEqual({
       kind: 'record',
-      inner: { kind: 'gauge', min: 0, max: 10, low: 0, high: 9 }
+      inner: { kind: 'gauge', min: 0, max: 10, low: 0, high: 9, lowSet: true, highSet: true }
     })
     expect(parser.parse('Array<{ name: string, at: timestamp }>')).toEqual({
       kind: 'array',

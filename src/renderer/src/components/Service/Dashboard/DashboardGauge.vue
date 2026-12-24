@@ -10,7 +10,10 @@ import './dashboard-gauge.css'
 // unit (DashboardValueFormat) и видимая шкала min..max (DashboardGaugeScale):
 // заполнение от min до значения (--ok в норме, --danger вне порогов low/high
 // или за краями шкалы — fill прижат к краю), сегмент нормы low..high
-// подсвечен поверх трека.
+// подсвечен поверх трека. Красные вертикальные риски (--danger, 2px) на
+// позициях реально заданных порогов lowSet/highSet — граница нормы, за
+// которую значение не должно вылезать; пустой слот (порог на краю шкалы)
+// риска не получает.
 const props = defineProps({
   value: { type: Number, required: true },
   descriptor: { type: Object, required: true },
@@ -31,10 +34,20 @@ const scale = computed(() => {
   const fill = gaugeScale.fill(props.value, d.min, d.max)
   const outThresholds =
     d.low !== null && d.high !== null && (props.value < d.low || props.value > d.high)
+  const ticks = []
+  if (d.lowSet === true) {
+    const left = gaugeScale.threshold(d.low, d.min, d.max)
+    if (left !== null) ticks.push(left)
+  }
+  if (d.highSet === true) {
+    const left = gaugeScale.threshold(d.high, d.min, d.max)
+    if (left !== null) ticks.push(left)
+  }
   return {
     fill,
     zone: gaugeScale.normZone(d.low, d.high, d.min, d.max),
-    alert: fill.out || outThresholds
+    alert: fill.out || outThresholds,
+    ticks
   }
 })
 </script>
@@ -54,6 +67,12 @@ const scale = computed(() => {
         class="dash-gauge__fill"
         :class="{ 'dash-gauge__fill--alert': scale.alert }"
         :style="{ width: scale.fill.right + '%' }"
+      />
+      <div
+        v-for="(tick, i) in scale.ticks"
+        :key="i"
+        class="dash-gauge__tick"
+        :style="{ left: tick + '%' }"
       />
     </div>
   </div>

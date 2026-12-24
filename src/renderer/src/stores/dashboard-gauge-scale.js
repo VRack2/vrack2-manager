@@ -27,4 +27,13 @@ export class DashboardGaugeScale {
     const right = Math.min(Math.max(((high - min) / span) * 100, 0), 100)
     return { left, width: Math.max(right - left, 0) }
   }
+
+  // Позиция одного порога на шкале min..max в % (clip по краям);
+  // null — порог или шкала нечисловые, шкала вырождена.
+  threshold(value, min, max) {
+    if (!Number.isFinite(value) || !Number.isFinite(min) || !Number.isFinite(max)) return null
+    const span = max - min
+    if (span <= 0) return null
+    return Math.min(Math.max(((value - min) / span) * 100, 0), 100)
+  }
 }
