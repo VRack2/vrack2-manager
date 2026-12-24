@@ -169,5 +169,18 @@ describe('DashboardMetricCard', () => {
     await flushPromises()
     expect(minor.classes()).toContain('dash-metric--minor')
     minor.unmount()
+
+    // normal и без веса — базовый бордер: ни major-, ни minor-класса.
+    const normal = mountCard(commandReturning(rowsFor([5])), { weight: 'normal' })
+    await flushPromises()
+    expect(normal.classes()).not.toContain('dash-metric--major')
+    expect(normal.classes()).not.toContain('dash-metric--minor')
+    normal.unmount()
+
+    const none = mountCard(commandReturning(rowsFor([5])))
+    await flushPromises()
+    expect(none.classes()).not.toContain('dash-metric--major')
+    expect(none.classes()).not.toContain('dash-metric--minor')
+    none.unmount()
   })
 })

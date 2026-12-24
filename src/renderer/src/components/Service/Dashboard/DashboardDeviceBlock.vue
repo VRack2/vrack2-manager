@@ -12,7 +12,9 @@ import './dashboard-device-block.css'
 // индексу (ok/accent).
 // Опции стандарта: weight блока (проп weight) задаётся всем его элементам,
 // weight элемента переопределяет; невалидный — normal. type/unit элементов
-// пробрасываются в карточки shares и метрик.
+// пробрасываются в карточки shares и метрик. Вес блока также задаёт глобальную
+// рамку карточки: major — светлее (color-mix --border с --text), minor —
+// тусклее (color-mix с transparent); normal/без веса — базовый --border.
 const props = defineProps({
   block: { type: Object, required: true },
   sid: { type: String, required: true },
@@ -82,10 +84,18 @@ const metricOptions = computed(() => {
 function shareValue(path) {
   return props.shares ? props.shares.value(props.block.id, path) : null
 }
+
+// Weight-класс корневой карточки: major/minor по проп-весу блока; normal и
+// любое другое значение — базовый бордер (класса нет).
+const rootClass = computed(() => ({
+  'dash-block--dimmed': props.dimmed,
+  'dash-block--major': props.weight === 'major',
+  'dash-block--minor': props.weight === 'minor'
+}))
 </script>
 
 <template>
-  <section class="dash-block card" :class="{ 'dash-block--dimmed': dimmed }">
+  <section class="dash-block card" :class="rootClass">
     <header class="dash-block__head">
       <h2 class="dash-block__title">{{ title }}</h2>
     </header>

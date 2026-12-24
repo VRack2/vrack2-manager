@@ -58,6 +58,15 @@
   font-size: 17px;
   color: var(--text-dim);
 }
+/* Weight-бордер карточки: тот же язык, что у блока — major светлее
+   (color-mix --border с --text), minor тусклее (color-mix с transparent);
+   normal/без веса — базовый --border из .card. */
+.dash-metric.dash-metric--major {
+  border-color: color-mix(in srgb, var(--border) 50%, var(--text));
+}
+.dash-metric.dash-metric--minor {
+  border-color: color-mix(in srgb, var(--border) 65%, transparent);
+}
 
 /* Gauge: значение вне порогов low/high — акцентный цвет. */
 .dash-metric__value--alert {

@@ -195,6 +195,10 @@ describe('DashboardShareCard', () => {
     expect(mountCard({ value: 1, weight: 'major' }).classes()).toContain('dash-share--major')
     expect(mountCard({ value: 1, weight: 'minor' }).classes()).toContain('dash-share--minor')
     expect(mountCard({ value: 1, weight: 'normal' }).classes()).not.toContain('dash-share--major')
+    // Без веса — базовый бордер: ни major-, ни minor-класса.
+    const none = mountCard({ value: 1 })
+    expect(none.classes()).not.toContain('dash-share--major')
+    expect(none.classes()).not.toContain('dash-share--minor')
   })
 
   it('record of discrete renders key/lamp rows without value text', () => {

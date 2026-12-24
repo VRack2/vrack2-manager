@@ -38,6 +38,15 @@
   font-weight: 500;
   color: var(--text-dim);
 }
+/* Weight-бордер карточки: тот же язык, что у блока — major светлее
+   (color-mix --border с --text), minor тусклее (color-mix с transparent);
+   normal/без веса — базовый --border из .card. */
+.dash-share.dash-share--major {
+  border-color: color-mix(in srgb, var(--border) 50%, var(--text));
+}
+.dash-share.dash-share--minor {
+  border-color: color-mix(in srgb, var(--border) 65%, transparent);
+}
 
 /* Discrete (скалярный): статус-чип-пилюля растянутая на всю ширину блока
    значения — отдельного label-элемента нет, метка живёт внутри чипа. Метка

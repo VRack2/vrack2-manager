@@ -318,6 +318,8 @@ describe('ServiceDashboardPanel', () => {
     await flushPromises()
 
     const first = w.findAll('.dash-block')[0]
+    // Вес блока задаёт глобальную рамку карточки блока.
+    expect(first.classes()).toContain('dash-block--major')
     const shares = first.findAll('.dash-share')
     // Share без своего weight наследует блочный major; element-ный minor переопределяет.
     expect(shares[0].classes()).toContain('dash-share--major')
