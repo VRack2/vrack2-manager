@@ -47,7 +47,7 @@ jobs:
           rm -f certificate.p12 certificate.pem
       - name: Build
         run: |
-          npm ci
+          npm install
           npm run app:build
       - name: Upload artifacts to workflow run
         if: github.event_name == 'workflow_dispatch'
