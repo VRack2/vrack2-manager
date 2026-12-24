@@ -39,14 +39,15 @@
   color: var(--text-dim);
 }
 
-/* Discrete: статусная лампа перед значением — if (value) зелёная, иначе красная. */
+/* Discrete: лампа вместо значения — if (value) зелёная, иначе красная,
+   текста рядом нет. */
 .dash-share__lamp {
   display: inline-block;
   width: 10px;
   height: 10px;
-  margin-right: 6px;
   border-radius: 50%;
   background: var(--danger);
+  vertical-align: middle;
 }
 .dash-share__lamp--on {
   background: var(--ok);
@@ -55,6 +56,7 @@
 /* Контейнерные типы: список строк-таблиц по внутреннему типу — ключ растянут
    на всю ширину (truncate), значение/лампа/gauge прижаты вправо, между
    строками едва заметный разделитель; у последней строки бордера нет.
+   Discrete-строки: ключ слева, лампа у правого края, без текста.
    Максимум 4 строки, остаток «… ещё N». */
 .dash-share__rows {
   display: flex;

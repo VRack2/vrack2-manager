@@ -18,9 +18,11 @@ import './dashboard-share-card.css'
 // render-канала («X/сек» + мелкое «последнее»); первый снимок — без скорости.
 // Gauge — виджет DashboardGauge (значение с unit и видимая шкала min..max:
 // заполнение до значения, сегмент нормы low..high; вне нормы — danger).
-// Discrete — лампа: if (value) зелёная, иначе красная. Контейнеры
+// Discrete — только лампа: if (value) зелёная, иначе красная, без текста
+// значения (лампа и есть значение). Контейнеры
 // (Array/Record/объектный литерал) — список строк-таблиц по внутреннему типу
 // (DashboardContainerFormat): ключ растянут слева, значение прижато вправо;
+// discrete-строки — ключ слева, лампа у правого края без текста;
 // gauge-строки рендерят тот же DashboardGauge compact. Максимум 4 строки,
 // остаток «… ещё N»; при несоответствии значения типу — деградация в auto.
 const props = defineProps({
@@ -79,8 +81,9 @@ const display = computed(() => {
   const kind = parsed.value.kind
   const value = props.value
 
+  // Лампа сама по себе значение — текст не рендерим.
   if (kind === 'discrete') {
-    return { text: displayNumber(value), note: null, lamp: value ? 'on' : 'off' }
+    return { text: null, note: null, lamp: value ? 'on' : 'off' }
   }
 
   if (kind === 'counter') {
@@ -138,7 +141,7 @@ const rootClass = computed(() => ({
             class="dash-share__lamp"
             :class="{ 'dash-share__lamp--on': row.lamp === 'on' }"
           />
-          {{ row.text }}
+          <template v-else>{{ row.text }}</template>
         </span>
       </div>
       <div v-if="container.hidden" class="dash-share__row dash-share__row--more">
@@ -157,7 +160,7 @@ const rootClass = computed(() => ({
         class="dash-share__lamp"
         :class="{ 'dash-share__lamp--on': display.lamp === 'on' }"
       />
-      {{ missing ? t('svc.dash.noData') : display.text }}
+      <template v-else>{{ missing ? t('svc.dash.noData') : display.text }}</template>
     </div>
     <div v-if="display.note" class="dash-share__note">{{ display.note }}</div>
   </div>

@@ -67,19 +67,20 @@ describe('DashboardShareCard', () => {
     expect(w.find('.dash-share__note').exists()).toBe(false)
   })
 
-  it('discrete renders a lamp: green when truthy, red otherwise', () => {
+  it('discrete renders only a lamp: green when truthy, red otherwise, no text', () => {
     const on = mountCard({ type: 'discrete', value: true })
     expect(on.find('.dash-share__lamp').exists()).toBe(true)
     expect(on.find('.dash-share__lamp').classes()).toContain('dash-share__lamp--on')
-    expect(on.find('.dash-share__value').text()).toBe('true')
+    expect(on.find('.dash-share__value').text()).toBe('')
 
     const off = mountCard({ type: 'discrete', value: false })
     expect(off.find('.dash-share__lamp').exists()).toBe(true)
     expect(off.find('.dash-share__lamp').classes()).not.toContain('dash-share__lamp--on')
-    expect(off.find('.dash-share__value').text()).toBe('false')
+    expect(off.find('.dash-share__value').text()).toBe('')
 
     const zero = mountCard({ type: 'discrete', value: 0 })
     expect(zero.find('.dash-share__lamp').classes()).not.toContain('dash-share__lamp--on')
+    expect(zero.find('.dash-share__value').text()).toBe('')
   })
 
   it('timestamp renders relative time; non-numeric data degrades to auto', () => {
@@ -154,16 +155,18 @@ describe('DashboardShareCard', () => {
     expect(mountCard({ value: 1, weight: 'normal' }).classes()).not.toContain('dash-share--major')
   })
 
-  it('record of discrete renders key/lamp rows instead of JSON', () => {
+  it('record of discrete renders key/lamp rows without value text', () => {
     const w = mountCard({ type: 'Record<string, discrete>', value: { fan: true, heat: true, pump: false } })
     expect(w.find('.dash-share__value').text()).not.toContain('{')
     const rows = w.findAll('.dash-share__row')
     expect(rows).toHaveLength(3)
     expect(rows[0].find('.dash-share__row__key').text()).toBe('fan')
+    expect(rows[0].find('.dash-share__lamp').exists()).toBe(true)
     expect(rows[0].find('.dash-share__lamp').classes()).toContain('dash-share__lamp--on')
-    expect(rows[0].text()).toContain('true')
+    expect(rows[0].text()).toBe('fan')
+    expect(rows[2].find('.dash-share__lamp').exists()).toBe(true)
     expect(rows[2].find('.dash-share__lamp').classes()).not.toContain('dash-share__lamp--on')
-    expect(rows[2].text()).toContain('false')
+    expect(rows[2].text()).toBe('pump')
   })
 
   it('record of gauge renders values with unit and alert colour per row', () => {
