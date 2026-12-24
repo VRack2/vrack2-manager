@@ -109,6 +109,39 @@ describe('DashboardMetricCard', () => {
     noThresholds.unmount()
   })
 
+  it('gauge lays the sparkline over a track with the norm segment', async () => {
+    const w = mountCard(commandReturning(rowsFor([3, 5])), { type: 'gauge<0:10:0:9>' })
+    await flushPromises()
+    const norm = w.find('.dash-spark__norm')
+    expect(norm.exists()).toBe(true)
+    expect(norm.classes()).not.toContain('dash-spark__norm--alert')
+    expect(norm.attributes('style')).toContain('left: 0%')
+    expect(norm.attributes('style')).toContain('width: 90%')
+    // Линия поверх шкалы — polyline остаётся.
+    expect(w.find('.dash-spark__svg polyline').exists()).toBe(true)
+    w.unmount()
+  })
+
+  it('gauge norm segment turns alert when the current value is out of thresholds', async () => {
+    const w = mountCard(commandReturning(rowsFor([9.5])), { type: 'gauge<0:10:0:9>' })
+    await flushPromises()
+    expect(w.find('.dash-spark__norm').classes()).toContain('dash-spark__norm--alert')
+    expect(w.find('.dash-metric__value').classes()).toContain('dash-metric__value--alert')
+    w.unmount()
+  })
+
+  it('no track segment without gauge thresholds or gauge type', async () => {
+    const plain = mountCard(commandReturning(rowsFor([5])))
+    await flushPromises()
+    expect(plain.find('.dash-spark__norm').exists()).toBe(false)
+    plain.unmount()
+
+    const noThresholds = mountCard(commandReturning(rowsFor([5])), { type: 'gauge<0:10>' })
+    await flushPromises()
+    expect(noThresholds.find('.dash-spark__norm').exists()).toBe(false)
+    noThresholds.unmount()
+  })
+
   it('unit formats the main number and the stats row like shares', async () => {
     const w = mountCard(commandReturning(rowsFor([1536, 2048])), { unit: 'bytes' })
     await flushPromises()

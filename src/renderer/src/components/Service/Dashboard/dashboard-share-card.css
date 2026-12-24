@@ -57,6 +57,41 @@
   color: var(--danger);
 }
 
+/* Gauge: мини-шкала под числом — трек во весь масштаб min..max, едва заметный
+   сегмент нормы low..high и маркер текущего значения (clip по краю шкалы).
+   Вне нормы — красноватый трек и маркер. */
+.dash-share__scale {
+  position: relative;
+  height: 3px;
+  margin-top: 2px;
+  border-radius: 2px;
+  background: var(--bg-sunken);
+  overflow: hidden;
+}
+.dash-share__scale__norm {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--ok-soft);
+}
+.dash-share__scale__marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text-dim);
+}
+.dash-share__scale--alert {
+  background: var(--danger-soft);
+}
+.dash-share__scale--alert .dash-share__scale__norm {
+  background: var(--danger-soft);
+}
+.dash-share__scale--alert .dash-share__scale__marker {
+  background: var(--danger);
+}
+
 /* Counter: мелкая строка «последнее» под значением скорости. */
 .dash-share__note {
   font-size: 10px;

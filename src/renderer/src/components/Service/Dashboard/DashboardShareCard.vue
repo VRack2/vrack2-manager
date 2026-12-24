@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from '../../../composables/useI18n.js'
 import { DashboardTypeParser } from '../../../stores/dashboard-type-parser.js'
+import { DashboardGaugeScale } from '../../../stores/dashboard-gauge-scale.js'
 import { DashboardValueFormat } from '../../../stores/dashboard-value-format.js'
 import { DashboardContainerFormat } from '../../../stores/dashboard-container-format.js'
 import { DashboardCounterRate } from '../../../stores/dashboard-counter-rate.js'
@@ -15,7 +16,9 @@ import './dashboard-share-card.css'
 // Рассогласование type/данных деградирует в auto (формат по фактическому
 // JSON-типу). Counter показывает среднюю скорость событий между публикациями
 // render-канала («X/сек» + мелкое «последнее»); первый снимок — без скорости.
-// Discrete — лампа: if (value) зелёная, иначе красная. Контейнеры
+// Gauge — под числом мини-шкала min..max: сегмент нормы low..high и маркер
+// значения (DashboardGaugeScale); вне нормы шкала красная, за min/max маркер
+// прижат к краю. Discrete — лампа: if (value) зелёная, иначе красная. Контейнеры
 // (Array/Record/объектный литерал) — список строк по внутреннему типу
 // (DashboardContainerFormat): максимум 4 строки, остаток «… ещё N»; при
 // несоответствии значения типу — деградация в auto.
@@ -62,6 +65,22 @@ function gaugeAlert(value) {
   if (p.kind !== 'gauge' || p.low === null || p.high === null) return false
   return value < p.low || value > p.high
 }
+
+// Gauge-шкала под числом: трек min..max, сегмент нормы low..high и маркер
+// значения (clip по краю шкалы при выходе за min/max). Только для скалярного
+// gauge с числовым значением; в строках контейнеров шкалы нет.
+const gaugeScale = new DashboardGaugeScale()
+const scale = computed(() => {
+  if (missing.value) return null
+  const p = parsed.value
+  if (p.kind !== 'gauge') return null
+  if (typeof props.value !== 'number' || !Number.isFinite(props.value)) return null
+  return {
+    marker: gaugeScale.fill(props.value, p.min, p.max),
+    zone: gaugeScale.normZone(p.low, p.high, p.min, p.max),
+    alert: gaugeAlert(props.value)
+  }
+})
 
 // Число с unit (bytes/ms/суффикс) либо авто-формат по фактическому типу.
 function displayNumber(value) {
@@ -142,6 +161,21 @@ const rootClass = computed(() => ({
         :class="{ 'dash-share__lamp--on': display.lamp === 'on' }"
       />
       {{ missing ? t('svc.dash.noData') : display.text }}
+    </div>
+    <div
+      v-if="scale"
+      class="dash-share__scale"
+      :class="{ 'dash-share__scale--alert': scale.alert }"
+    >
+      <div
+        v-if="scale.zone"
+        class="dash-share__scale__norm"
+        :style="{ left: scale.zone.left + '%', width: scale.zone.width + '%' }"
+      />
+      <div
+        class="dash-share__scale__marker"
+        :style="{ left: scale.marker.left + '%' }"
+      />
     </div>
     <div v-if="display.note" class="dash-share__note">{{ display.note }}</div>
   </div>

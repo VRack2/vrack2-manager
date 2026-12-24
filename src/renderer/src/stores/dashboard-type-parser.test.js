@@ -41,6 +41,13 @@ describe('DashboardTypeParser', () => {
     expect(parser.parse('gauge<>')).toEqual({ kind: 'auto' })
     expect(parser.parse('gauge<0:abc:1:2>')).toEqual({ kind: 'auto' })
     expect(parser.parse('gauge<0:100:>')).toEqual({ kind: 'auto' })
+    expect(parser.parse('gauge<0:10:x:9>')).toEqual({ kind: 'auto' })
+  })
+
+  it('empty low/high slot in a 4-slot gauge defaults to the scale edge', () => {
+    expect(parser.parse('gauge<0:10::9>')).toEqual({ kind: 'gauge', min: 0, max: 10, low: 0, high: 9 })
+    expect(parser.parse('gauge<0:10:2:>')).toEqual({ kind: 'gauge', min: 0, max: 10, low: 2, high: 10 })
+    expect(parser.parse('gauge<0:10::>')).toEqual({ kind: 'gauge', min: 0, max: 10, low: 0, high: 10 })
   })
 
   it('bare gauge without brackets is unknown → auto', () => {

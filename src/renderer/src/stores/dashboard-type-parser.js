@@ -1,7 +1,8 @@
 // Парсер опционального поля `type` стандарта дашбордов (vrack2.Dashboard v1).
 // Закрытый словарь имён: примитивы string|number|boolean (как есть), семантика
 // discrete|timestamp|counter, число со шкалой gauge<min:max[:low[:high]]>
-// (слотов 2 или 4; low/high — пороги нормы). Контейнеры любой вложенности:
+// (слотов 2 или 4; low/high — пороги нормы, пустой слот в 4-slot-форме —
+// граница шкалы). Контейнеры любой вложенности:
 // Array<T>, Record<string,T> (первый аргумент — литерал string) и объектный
 // литерал { key: T, ... }. Дескриптор: { kind: 'auto' } | { kind, min, max,
 // low, high } (gauge) | { kind: 'array'|'record', inner } | { kind: 'object',
@@ -64,6 +65,8 @@ export class DashboardTypeParser {
   }
 
   // gauge<min:max> | gauge<min:max:low:high>; содержимое без вложенных скобок.
+  // Пустой low/high в 4 слотах — граница шкалы (low → min, high → max);
+  // нечисловые заполненные слоты и 1/3 слота → null.
   #gauge(state) {
     if (!this.#eat(state, '<')) return null
     const end = state.s.indexOf('>', state.i)
@@ -72,14 +75,20 @@ export class DashboardTypeParser {
     state.i = end + 1
     const slots = inner.split(':').map((s) => s.trim())
     if (slots.length !== 2 && slots.length !== 4) return null
-    const nums = slots.map((s) => (s === '' ? NaN : Number(s)))
-    if (nums.some((n) => !Number.isFinite(n))) return null
+    const scale = slots.slice(0, 2).map((s) => (s === '' ? NaN : Number(s)))
+    if (scale.some((n) => !Number.isFinite(n))) return null
+    if (slots.length === 2) {
+      return { kind: 'gauge', min: scale[0], max: scale[1], low: null, high: null }
+    }
+    for (const s of [slots[2], slots[3]]) {
+      if (s !== '' && !Number.isFinite(Number(s))) return null
+    }
     return {
       kind: 'gauge',
-      min: nums[0],
-      max: nums[1],
-      low: nums.length === 4 ? nums[2] : null,
-      high: nums.length === 4 ? nums[3] : null
+      min: scale[0],
+      max: scale[1],
+      low: slots[2] === '' ? scale[0] : Number(slots[2]),
+      high: slots[3] === '' ? scale[1] : Number(slots[3])
     }
   }
 

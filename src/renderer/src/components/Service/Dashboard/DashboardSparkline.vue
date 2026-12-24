@@ -5,9 +5,12 @@ import { computed } from 'vue'
 // polyline без осей, сетки и тултипов. Цвет дорожки линии — токен темы через
 // класс тона ('ok'|'accent'). Null-значения пропускаются: линия разрывается.
 // Менее двух точек — пустая дорожка, компонент не падает.
+// scale (gauge-шкала: { zone, alert }) — фон-трек с сегментом нормы под линией;
+// линия рисуется поверх, оси/деления не рисуются.
 const props = defineProps({
   values: { type: Array, default: () => [] },
-  tone: { type: String, default: 'ok' }
+  tone: { type: String, default: 'ok' },
+  scale: { type: Object, default: null }
 })
 
 const W = 100
@@ -42,6 +45,12 @@ const polyline = computed(() => {
 
 <template>
   <div class="dash-spark" :class="'dash-spark--' + tone">
+    <div
+      v-if="scale && scale.zone"
+      class="dash-spark__norm"
+      :class="{ 'dash-spark__norm--alert': scale.alert }"
+      :style="{ left: scale.zone.left + '%', width: scale.zone.width + '%' }"
+    />
     <svg
       v-if="polyline"
       class="dash-spark__svg"

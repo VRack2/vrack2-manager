@@ -104,6 +104,44 @@ describe('DashboardShareCard', () => {
     expect(noThresholds.find('.dash-share__value').classes()).not.toContain('dash-share__value--alert')
   })
 
+  it('gauge renders a mini-scale with the norm zone and the value marker', () => {
+    const w = mountCard({ type: 'gauge<0:10:0:9>', value: 5, unit: 'bar' })
+    expect(w.find('.dash-share__scale').exists()).toBe(true)
+    expect(w.find('.dash-share__scale').classes()).not.toContain('dash-share__scale--alert')
+
+    const norm = w.find('.dash-share__scale__norm')
+    expect(norm.exists()).toBe(true)
+    expect(norm.attributes('style')).toContain('left: 0%')
+    expect(norm.attributes('style')).toContain('width: 90%')
+
+    expect(w.find('.dash-share__scale__marker').attributes('style')).toContain('left: 50%')
+  })
+
+  it('gauge scale turns alert when the value is out of the low/high thresholds', () => {
+    const outside = mountCard({ type: 'gauge<0:10:0:9>', value: 9.5 })
+    expect(outside.find('.dash-share__scale').classes()).toContain('dash-share__scale--alert')
+  })
+
+  it('gauge scale clips the marker to the track edge outside min/max', () => {
+    const above = mountCard({ type: 'gauge<0:10:0:9>', value: 14 })
+    expect(above.find('.dash-share__scale__marker').attributes('style')).toContain('left: 100%')
+
+    const below = mountCard({ type: 'gauge<0:10:0:9>', value: -2 })
+    expect(below.find('.dash-share__scale__marker').attributes('style')).toContain('left: 0%')
+  })
+
+  it('gauge without thresholds renders a track without the norm zone', () => {
+    const w = mountCard({ type: 'gauge<0:10>', value: 5 })
+    expect(w.find('.dash-share__scale').exists()).toBe(true)
+    expect(w.find('.dash-share__scale__norm').exists()).toBe(false)
+    expect(w.find('.dash-share__scale__marker').attributes('style')).toContain('left: 50%')
+  })
+
+  it('container gauge rows do not render a scale', () => {
+    const w = mountCard({ type: 'Record<string, gauge<0:10:0:9>>', value: { a: 5 } })
+    expect(w.find('.dash-share__scale').exists()).toBe(false)
+  })
+
   it('weight adds visual accent classes without touching order', () => {
     expect(mountCard({ value: 1, weight: 'major' }).classes()).toContain('dash-share--major')
     expect(mountCard({ value: 1, weight: 'minor' }).classes()).toContain('dash-share--minor')

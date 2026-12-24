@@ -4,6 +4,7 @@ import { useI18n } from '../../../composables/useI18n.js'
 import { useMetrics } from '../../../composables/useMetrics.js'
 import { DashboardMetricFeed } from '../../../stores/dashboard-metric-feed.js'
 import { DashboardTypeParser } from '../../../stores/dashboard-type-parser.js'
+import { DashboardGaugeScale } from '../../../stores/dashboard-gauge-scale.js'
 import { DashboardValueFormat } from '../../../stores/dashboard-value-format.js'
 import DashboardSparkline from './DashboardSparkline.vue'
 import './dashboard-metric-card.css'
@@ -18,7 +19,8 @@ import './dashboard-metric-card.css'
 //
 // Опции стандарта дашбордов: counter — основным числом показывается инкремент
 // за период (разница последней и первой точки, подпись «за период» мелким),
-// gauge — цвет нормальности по порогам low/high (вне нормы — акцентный),
+// gauge — цвет нормальности по порогам low/high (вне нормы — акцентный) и
+// фон-шкала min..max с сегментом нормы под спарклайном (DashboardGaugeScale),
 // unit — суффикс/формат (bytes/ms/прочее) для всех чисел карточки, weight —
 // визуальный акцент --major/--minor (порядок не трогает). Без опций —
 // прежнее компактное форматирование.
@@ -114,6 +116,19 @@ const gaugeAlert = computed(() => {
   return v < p.low || v > p.high
 })
 
+// Gauge-шкала под спарклайном: трек min..max с сегментом нормы low..high
+// (DashboardGaugeScale) — фон графика, линия поверх; вне нормы сегмент
+// красноватый. Без gauge-типа или без порогов — null, спарклайн как был.
+const gaugeScale = new DashboardGaugeScale()
+const sparkScale = computed(() => {
+  const p = parsed.value
+  if (p.kind !== 'gauge' || !stats.value) return null
+  return {
+    zone: gaugeScale.normZone(p.low, p.high, p.min, p.max),
+    alert: gaugeAlert.value
+  }
+})
+
 const rootClass = computed(() => ({
   'dash-metric--major': props.weight === 'major',
   'dash-metric--minor': props.weight === 'minor'
@@ -153,6 +168,6 @@ function abbreviate(n) {
       {{ t('svc.dash.min') }} {{ displayNumber(stats.min) }} · {{ t('svc.dash.max') }}
       {{ displayNumber(stats.max) }} · {{ t('svc.dash.avg') }} {{ displayNumber(stats.avg) }}
     </div>
-    <DashboardSparkline :values="values" :tone="tone" />
+    <DashboardSparkline :values="values" :tone="tone" :scale="sparkScale" />
   </div>
 </template>
