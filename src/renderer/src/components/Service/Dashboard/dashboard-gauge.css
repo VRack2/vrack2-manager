@@ -2,8 +2,8 @@
    Трек — контрастная полоса (bg-sunken с тонкой рамкой), заполнение от min до
    значения (--ok в норме, --danger вне нормы), сегмент нормы low..high
    подсвечен поверх трека, красные риски (--danger, 2px) на позициях заданных
-   порогов low/high. Compact-вариант — строки контейнеров: значение мельче,
-   шкала та же видимая. */
+   порогов low/high. Compact-вариант — строки контейнеров: строка «ключ слева —
+   значение справа», трек отдельным слоем под ней на всю ширину строки. */
 
 .dash-gauge {
   display: flex;
@@ -58,10 +58,24 @@
   transform: translateX(-50%);
 }
 
-/* Компактный вариант: значение мельче и прижато к правому краю шкалы,
-   шкала не трогается. */
+/* Компактный вариант (строка контейнера): первая строка — ключ слева
+   (truncate) и значение справа; трек — отдельный слой под ней на всю ширину
+   строки (фиксированной ширины у блока нет). */
+.dash-gauge--compact .dash-gauge__line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.dash-gauge__key {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-dim);
+}
 .dash-gauge--compact .dash-gauge__value {
   font-size: 12px;
   font-weight: 500;
-  text-align: right;
 }

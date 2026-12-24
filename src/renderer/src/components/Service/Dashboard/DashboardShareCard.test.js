@@ -139,11 +139,15 @@ describe('DashboardShareCard', () => {
     expect(w.find('.dash-gauge__fill').attributes('style')).toContain('width: 50%')
   })
 
-  it('container gauge rows render compact gauges with scales', () => {
+  it('container gauge rows render full-row compact gauges with scales', () => {
     const w = mountCard({ type: 'Record<string, gauge<0:10:0:9>>', value: { a: 5 }, unit: 'bar' })
-    const gauge = w.find('.dash-gauge')
+    const row = w.find('.dash-share__row')
+    expect(row.classes()).toContain('dash-share__row--gauge')
+    expect(row.find('.dash-share__row__key').exists()).toBe(false)
+    const gauge = row.find('.dash-gauge')
     expect(gauge.exists()).toBe(true)
     expect(gauge.classes()).toContain('dash-gauge--compact')
+    expect(gauge.find('.dash-gauge__key').text()).toBe('a')
     expect(gauge.find('.dash-gauge__value').text()).toBe('5bar')
     expect(gauge.find('.dash-gauge__track').exists()).toBe(true)
     expect(gauge.find('.dash-gauge__fill').attributes('style')).toContain('width: 50%')
@@ -176,7 +180,7 @@ describe('DashboardShareCard', () => {
       unit: 'bar'
     })
     const rows = w.findAll('.dash-share__row')
-    expect(rows[0].find('.dash-share__row__key').text()).toBe('boiler1')
+    expect(rows[0].find('.dash-gauge__key').text()).toBe('boiler1')
     expect(rows[0].find('.dash-gauge__value').text()).toBe('4.4bar')
     expect(rows[0].classes()).not.toContain('dash-share__row--alert')
     expect(rows[1].classes()).toContain('dash-share__row--alert')

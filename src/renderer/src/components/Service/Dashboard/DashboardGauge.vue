@@ -5,20 +5,22 @@ import { DashboardValueFormat } from '../../../stores/dashboard-value-format.js'
 import './dashboard-gauge.css'
 
 // Gauge-виджет стандарта дашбордов — единственный рендер типа gauge<...>
-// везде: скалярная share-карточка, элементы Array<T> и значения
-// Record<string,T> (в строках контейнеров — compact-вариант). Значение с
-// unit (DashboardValueFormat) и видимая шкала min..max (DashboardGaugeScale):
-// заполнение от min до значения (--ok в норме, --danger вне порогов low/high
-// или за краями шкалы — fill прижат к краю), сегмент нормы low..high
-// подсвечен поверх трека. Красные вертикальные риски (--danger, 2px) на
-// позициях реально заданных порогов lowSet/highSet — граница нормы, за
-// которую значение не должно вылезать; пустой слот (порог на краю шкалы)
+// везде. Скалярный (compact=false): значение с unit (DashboardValueFormat)
+// и видимая шкала min..max (DashboardGaugeScale). Compact-вариант (строки
+// контейнеров) занимает всю строку: первая строка — label (ключ, слева,
+// truncate) и значение справа, под ней трек на всю ширину строки. Начинка
+// одна: заполнение от min до значения (--ok в норме, --danger вне порогов
+// low/high или за краями шкалы — fill прижат к краю), сегмент нормы
+// low..high подсвечен поверх трека. Красные вертикальные риски (--danger,
+// 2px) на позициях реально заданных порогов lowSet/highSet — граница нормы,
+// за которую значение не должно вылезать; пустой слот (порог на краю шкалы)
 // риска не получает.
 const props = defineProps({
   value: { type: Number, required: true },
   descriptor: { type: Object, required: true },
   unit: { type: String, default: '' },
-  compact: { type: Boolean, default: false }
+  compact: { type: Boolean, default: false },
+  label: { type: String, default: '' }
 })
 
 const format = new DashboardValueFormat()
@@ -54,7 +56,13 @@ const scale = computed(() => {
 
 <template>
   <div class="dash-gauge" :class="{ 'dash-gauge--compact': compact }">
-    <div class="dash-gauge__value" :class="{ 'dash-gauge__value--alert': scale.alert }">
+    <div v-if="compact" class="dash-gauge__line">
+      <span v-if="label" class="dash-gauge__key">{{ label }}</span>
+      <span class="dash-gauge__value" :class="{ 'dash-gauge__value--alert': scale.alert }">
+        {{ text }}
+      </span>
+    </div>
+    <div v-else class="dash-gauge__value" :class="{ 'dash-gauge__value--alert': scale.alert }">
       {{ text }}
     </div>
     <div class="dash-gauge__track">

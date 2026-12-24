@@ -57,6 +57,22 @@ describe('DashboardGauge', () => {
     expect(w.find('.dash-gauge__fill').attributes('style')).toContain('width: 50%')
   })
 
+  it('compact variant renders the key/value line above the track', () => {
+    const w = mountGauge({ compact: true, label: 'Давление' })
+    const line = w.find('.dash-gauge__line')
+    expect(line.exists()).toBe(true)
+    expect(line.find('.dash-gauge__key').text()).toBe('Давление')
+    expect(line.find('.dash-gauge__value').text()).toBe('5')
+    expect(w.find('.dash-gauge__track').exists()).toBe(true)
+  })
+
+  it('compact variant without a label renders only the value in the line', () => {
+    const w = mountGauge({ compact: true })
+    expect(w.find('.dash-gauge__line').exists()).toBe(true)
+    expect(w.find('.dash-gauge__key').exists()).toBe(false)
+    expect(w.find('.dash-gauge__value').text()).toBe('5')
+  })
+
   it('draws a red tick at every explicitly set threshold', () => {
     const w = mountGauge({
       descriptor: { kind: 'gauge', min: 0, max: 10, low: 0, high: 9, lowSet: true, highSet: true }

@@ -21,10 +21,12 @@ import './dashboard-share-card.css'
 // Discrete — только лампа: if (value) зелёная, иначе красная, без текста
 // значения (лампа и есть значение). Контейнеры
 // (Array/Record/объектный литерал) — список строк-таблиц по внутреннему типу
-// (DashboardContainerFormat): ключ растянут слева, значение прижато вправо;
-// discrete-строки — ключ слева, лампа у правого края без текста;
-// gauge-строки рендерят тот же DashboardGauge compact. Максимум 4 строки,
-// остаток «… ещё N»; при несоответствии значения типу — деградация в auto.
+// (DashboardContainerFormat): у текстовых строк ключ растянут слева, значение
+// прижато вправо; discrete-строки — ключ слева, лампа у правого края без
+// текста; gauge-строка — во всю ширину compact-виджет DashboardGauge: строка
+// «ключ слева — значение справа», под ней трек на всю ширину строки.
+// Максимум 4 строки, остаток «… ещё N»; при несоответствии значения типу —
+// деградация в auto.
 const props = defineProps({
   label: { type: String, required: true },
   value: { type: [String, Number, Boolean, Object, Array], default: null },
@@ -125,11 +127,12 @@ const rootClass = computed(() => ({
         v-for="(row, i) in container.rows"
         :key="i"
         class="dash-share__row"
-        :class="{ 'dash-share__row--alert': row.alert }"
+        :class="{ 'dash-share__row--alert': row.alert, 'dash-share__row--gauge': !!row.gauge }"
       >
-        <span v-if="row.key" class="dash-share__row__key">{{ row.key }}</span>
+        <span v-if="row.key && !row.gauge" class="dash-share__row__key">{{ row.key }}</span>
         <DashboardGauge
           v-if="row.gauge"
+          :label="row.key"
           :value="row.gauge.value"
           :descriptor="row.gauge.descriptor"
           :unit="row.gauge.unit"
