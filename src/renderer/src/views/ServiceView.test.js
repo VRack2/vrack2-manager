@@ -411,10 +411,10 @@ describe('ServiceView (область «Информация»)', () => {
     expect(items[2].attributes('disabled')).toBeUndefined()
     // AI Проверки — результаты мастера: тоже доступны остановленному.
     expect(items[3].attributes('disabled')).toBeUndefined()
-    // Дашборд — команда мастера: доступна и остановленному.
-    expect(items[4].attributes('disabled')).toBeUndefined()
+    // Дашборд на остановленном сервисе скрыт из меню.
+    expect(items.map((i) => i.find('.svc-panel__menu-label').text())).not.toContain('Дашборд')
     // Структура известна только на запущенном сервисе — тоже задизейблена.
-    expect(items[5].attributes('disabled')).toBeDefined()
+    expect(items[4].attributes('disabled')).toBeDefined()
     await items[0].trigger('click')
     await flushPromises()
     expect(w.find('.svc-info').exists()).toBe(true)
@@ -469,17 +469,58 @@ describe('ServiceView (область «Информация»)', () => {
     expect(w.findAll('.svc-panel__menu-item')[3].classes()).toContain('active')
   })
 
-  it('dashboard section opens for a stopped service (master-level command)', async () => {
+  it('dashboard menu item is hidden for a stopped service', async () => {
     const services = makeServices({ services: { 'svc-a': { id: 'svc-a', name: 'Alpha', run: false, errors: 0 } } })
     const w = mountView(makeSession(), services)
     await flushPromises()
     const items = [...w.findAll('.svc-panel__menu-item')]
-    expect(items[4].attributes('disabled')).toBeUndefined()
-    await items[4].trigger('click')
+    expect(items.map((i) => i.find('.svc-panel__menu-label').text())).toEqual([
+      'Информация',
+      'Ошибки',
+      'Журнал',
+      'AI Проверки',
+      'Структура Сервиса',
+      'API Сервиса'
+    ])
+  })
+
+  it('dashboard page stays when the service stops and the menu item remains active', async () => {
+    const services = makeServices()
+    const w = mountView(makeSession(), services)
+    await flushPromises()
+    await w.findAll('.svc-panel__menu-item')[4].trigger('click') // Дашборд
+    await flushPromises()
+    expect(w.find('.dash-panel').exists()).toBe(true)
+    services.applyUpdate({ id: 'svc-a', run: false, errors: 0 })
+    await flushPromises()
+    // Страницу не выкидывает на «Информацию»: дашборд читается командой мастера.
+    expect(w.find('.dash-panel').exists()).toBe(true)
+    expect(w.find('.svc-info').exists()).toBe(false)
+    const dash = [...w.findAll('.svc-panel__menu-item')].find(
+      (i) => i.find('.svc-panel__menu-label').text() === 'Дашборд'
+    )
+    expect(dash.classes()).toContain('active')
+    expect(dash.attributes('disabled')).toBeUndefined()
+    // Запуск обратно — пункт возвращается в меню.
+    await w.find('.svc-controls__btn--start').trigger('click')
+    await flushPromises()
+    expect([...w.findAll('.svc-panel__menu-item')].map((i) => i.find('.svc-panel__menu-label').text())).toContain('Дашборд')
+  })
+
+  it('direct link to the dashboard of a stopped service keeps the page and the active item', async () => {
+    const services = makeServices({ services: { 'svc-a': { id: 'svc-a', name: 'Alpha', run: false, errors: 0 } } })
+    const router = makeRouter()
+    const w = mount({ render: () => h(RouterView) }, {
+      global: { provide: { session: makeSession(), services }, plugins: [router] }
+    })
+    await router.push('/session/s1/service/svc-a/dashboard')
     await flushPromises()
     expect(w.find('.dash-panel').exists()).toBe(true)
     expect(w.find('.svc-info').exists()).toBe(false)
-    expect(items[4].classes()).toContain('active')
+    const dash = [...w.findAll('.svc-panel__menu-item')].find(
+      (i) => i.find('.svc-panel__menu-label').text() === 'Дашборд'
+    )
+    expect(dash.classes()).toContain('active')
   })
 
   it('service API is available for a running service and loads the command list', async () => {
@@ -500,7 +541,7 @@ describe('ServiceView (область «Информация»)', () => {
     const services = makeServices({ services: { 'svc-a': { id: 'svc-a', name: 'Alpha', run: false, errors: 0 } } })
     const w = mountView(makeSession(), services)
     await flushPromises()
-    expect(w.findAll('.svc-panel__menu-item')[6].attributes('disabled')).toBeDefined()
+    expect(w.findAll('.svc-panel__menu-item')[5].attributes('disabled')).toBeDefined()
   })
 
   it('stopping the service while in its API returns to information', async () => {

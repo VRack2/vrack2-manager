@@ -44,20 +44,25 @@ function onDeviceClick(d) {
   else emit('open-device-tab', d, 'info')
 }
 
-// Разделы сервиса: «Информация», «Ошибки», «Журнал» и «Дашборд» доступны
+// Разделы сервиса: «Информация», «Ошибки», «Журнал» и «AI Проверки» доступны
 // всегда — журнал унифицирован на уровне платформы (команды мастера, история
-// читается и на остановленном сервисе), дашборд тоже читается командой
-// мастера. «Структура Сервиса» и «API Сервиса» — только пока сервис запущен
-// (внутренний API регистрируется на старте контейнера).
-const sections = computed(() => [
-  { key: 'svc.information', icon: 'info', enabled: true },
-  { key: 'svc.errors', icon: 'file', count: true, enabled: true },
-  { key: 'svc.journal', icon: 'journal', enabled: true },
-  { key: 'svc.aiverify', icon: 'warning', enabled: true },
-  { key: 'svc.dashboard', icon: 'activity', enabled: true },
-  { key: 'svc.serviceStructure', icon: 'structure', enabled: props.run },
-  { key: 'svc.serviceApi', icon: 'plug', enabled: props.run }
-])
+// читается и на остановленном сервисе). «Дашборд» тоже читается командой
+// мастера, но прячется из меню на остановленном сервисе (как секция устройств)
+// — исключение: пользователь уже на странице дашборда, тогда пункт остаётся
+// видимым и активным, страница продолжает работать. «Структура Сервиса» и
+// «API Сервиса» — только пока сервис запущен (внутренний API регистрируется
+// на старте контейнера).
+const sections = computed(() =>
+  [
+    { key: 'svc.information', icon: 'info', enabled: true },
+    { key: 'svc.errors', icon: 'file', count: true, enabled: true },
+    { key: 'svc.journal', icon: 'journal', enabled: true },
+    { key: 'svc.aiverify', icon: 'warning', enabled: true },
+    { key: 'svc.dashboard', icon: 'activity', enabled: true },
+    { key: 'svc.serviceStructure', icon: 'structure', enabled: props.run },
+    { key: 'svc.serviceApi', icon: 'plug', enabled: props.run }
+  ].filter((s) => s.key !== 'svc.dashboard' || props.run || props.section === 'svc.dashboard')
+)
 
 function sizeOf(v) {
   if (!v) return 0
