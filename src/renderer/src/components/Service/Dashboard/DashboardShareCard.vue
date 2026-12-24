@@ -18,8 +18,9 @@ import './dashboard-share-card.css'
 // render-канала («X/сек» + мелкое «последнее»); первый снимок — без скорости.
 // Gauge — виджет DashboardGauge (значение с unit и видимая шкала min..max:
 // заполнение до значения, сегмент нормы low..high; вне нормы — danger).
-// Discrete — только лампа: if (value) зелёная, иначе красная, без текста
-// значения (лампа и есть значение). Контейнеры
+// Discrete — статус-чип-пилюля «● метка» по центру блока значения: лампа
+// (on — зелёная, off — красная) слева, метка внутри чипа, отдельного
+// label-элемента нет (пустая метка — чип только с лампой). Контейнеры
 // (Array/Record/объектный литерал) — список строк-таблиц по внутреннему типу
 // (DashboardContainerFormat): у текстовых строк ключ растянут слева, значение
 // прижато вправо; discrete-строки — ключ слева, лампа у правого края без
@@ -72,6 +73,9 @@ const scalarGauge = computed(() => {
   return typeof props.value === 'number' && Number.isFinite(props.value) ? props.value : null
 })
 
+// Скалярный discrete — статус-чип «● метка» вместо пары label+лампа.
+const scalarDiscrete = computed(() => !missing.value && parsed.value.kind === 'discrete')
+
 // Число с unit (bytes/ms/суффикс) либо авто-формат по фактическому типу.
 function displayNumber(value) {
   const withUnit = format.number(value, props.unit)
@@ -121,7 +125,7 @@ const rootClass = computed(() => ({
 
 <template>
   <div class="dash-share card" :class="rootClass">
-    <div class="dash-share__label">{{ label }}</div>
+    <div v-if="!scalarDiscrete" class="dash-share__label">{{ label }}</div>
     <div v-if="container" class="dash-share__value dash-share__rows">
       <div
         v-for="(row, i) in container.rows"
@@ -157,6 +161,18 @@ const rootClass = computed(() => ({
       :descriptor="parsed"
       :unit="unit"
     />
+    <div v-else-if="scalarDiscrete" class="dash-share__value dash-share__value--chip">
+      <span
+        class="dash-share__chip"
+        :class="display.lamp === 'on' ? 'dash-share__chip--on' : 'dash-share__chip--off'"
+      >
+        <span
+          class="dash-share__lamp"
+          :class="{ 'dash-share__lamp--on': display.lamp === 'on' }"
+        />
+        <span v-if="label" class="dash-share__chip__text">{{ label }}</span>
+      </span>
+    </div>
     <div v-else class="dash-share__value">
       <span
         v-if="display.lamp !== null"

@@ -67,20 +67,29 @@ describe('DashboardShareCard', () => {
     expect(w.find('.dash-share__note').exists()).toBe(false)
   })
 
-  it('discrete renders only a lamp: green when truthy, red otherwise, no text', () => {
+  it('discrete renders a status chip: lamp + label inside one pill, coloured by state', () => {
     const on = mountCard({ type: 'discrete', value: true })
-    expect(on.find('.dash-share__lamp').exists()).toBe(true)
-    expect(on.find('.dash-share__lamp').classes()).toContain('dash-share__lamp--on')
-    expect(on.find('.dash-share__value').text()).toBe('')
+    const chip = on.find('.dash-share__chip')
+    expect(chip.exists()).toBe(true)
+    expect(chip.classes()).toContain('dash-share__chip--on')
+    expect(chip.find('.dash-share__lamp').classes()).toContain('dash-share__lamp--on')
+    expect(chip.text()).toBe('L')
+    expect(on.find('.dash-share__label').exists()).toBe(false)
 
     const off = mountCard({ type: 'discrete', value: false })
-    expect(off.find('.dash-share__lamp').exists()).toBe(true)
-    expect(off.find('.dash-share__lamp').classes()).not.toContain('dash-share__lamp--on')
-    expect(off.find('.dash-share__value').text()).toBe('')
+    expect(off.find('.dash-share__chip').classes()).toContain('dash-share__chip--off')
+    expect(off.find('.dash-share__chip').find('.dash-share__lamp').classes()).not.toContain(
+      'dash-share__lamp--on'
+    )
+    expect(off.find('.dash-share__label').exists()).toBe(false)
 
     const zero = mountCard({ type: 'discrete', value: 0 })
-    expect(zero.find('.dash-share__lamp').classes()).not.toContain('dash-share__lamp--on')
-    expect(zero.find('.dash-share__value').text()).toBe('')
+    expect(zero.find('.dash-share__chip').classes()).toContain('dash-share__chip--off')
+
+    // Пустая метка — чип только с лампой, без текстового спана.
+    const noLabel = mountCard({ label: '', type: 'discrete', value: true })
+    expect(noLabel.find('.dash-share__chip__text').exists()).toBe(false)
+    expect(noLabel.find('.dash-share__chip').find('.dash-share__lamp').exists()).toBe(true)
   })
 
   it('timestamp renders relative time; non-numeric data degrades to auto', () => {

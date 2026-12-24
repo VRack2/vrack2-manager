@@ -39,8 +39,28 @@
   color: var(--text-dim);
 }
 
-/* Discrete: лампа вместо значения — if (value) зелёная, иначе красная,
-   текста рядом нет. */
+/* Discrete (скалярный): статус-чип-пилюля «● метка» по центру блока
+   значения — отдельного label-элемента нет, метка живёт внутри чипа. */
+.dash-share__value--chip {
+  display: flex;
+  justify-content: center;
+}
+.dash-share__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+.dash-share__chip--on {
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+}
+
+/* Discrete-строки контейнеров: лампа у правого края, без текста. */
 .dash-share__lamp {
   display: inline-block;
   width: 10px;
