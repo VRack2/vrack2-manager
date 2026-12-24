@@ -1,12 +1,14 @@
-/* DashboardSparkline — тонкая линия истории метрики: едва заметная дорожка и
-   цветная polyline; цвет линии — токен темы через класс тона. Фон-трек с
-    сегментом нормы gauge-шкалы лежит под линией. */
+/* DashboardSparkline — тонкая линия истории метрики: контрастная дорожка с
+   тонкой рамкой и цветная polyline; цвет линии — токен темы через класс тона.
+   Фон-трек с сегментом нормы gauge-шкалы лежит под линией: сегмент заметен
+   (полупрозрачный тон темы), трек читается по рамке. */
 
 .dash-spark {
   position: relative;
   height: 26px;
   border-radius: 4px;
   background: var(--bg-sunken);
+  box-shadow: inset 0 0 0 1px var(--border);
   overflow: hidden;
   color: var(--ok);
 }
@@ -23,8 +25,8 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  background: var(--ok-soft);
+  background: color-mix(in srgb, var(--ok) 26%, transparent);
 }
 .dash-spark__norm--alert {
-  background: var(--danger-soft);
+  background: color-mix(in srgb, var(--danger) 24%, transparent);
 }

@@ -52,44 +52,53 @@
   background: var(--ok);
 }
 
-/* Gauge: значение вне порогов low/high — акцентный цвет. */
-.dash-share__value--alert {
+/* Контейнерные типы: список строк-таблиц по внутреннему типу — ключ растянут
+   на всю ширину (truncate), значение/лампа/gauge прижаты вправо, между
+   строками едва заметный разделитель; у последней строки бордера нет.
+   Максимум 4 строки, остаток «… ещё N». */
+.dash-share__rows {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: normal;
+  overflow: visible;
+}
+.dash-share__row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.dash-share__row:last-child {
+  border-bottom: none;
+}
+.dash-share__row__key {
+  color: var(--text-dim);
+  flex: 1;
+  min-width: 0;
+  margin-right: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dash-share__row__tail {
+  flex: none;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.dash-share__row--alert .dash-share__row__tail {
   color: var(--danger);
 }
 
-/* Gauge: мини-шкала под числом — трек во весь масштаб min..max, едва заметный
-   сегмент нормы low..high и маркер текущего значения (clip по краю шкалы).
-   Вне нормы — красноватый трек и маркер. */
-.dash-share__scale {
-  position: relative;
-  height: 3px;
-  margin-top: 2px;
-  border-radius: 2px;
-  background: var(--bg-sunken);
-  overflow: hidden;
-}
-.dash-share__scale__norm {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: var(--ok-soft);
-}
-.dash-share__scale__marker {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  margin-left: -1px;
-  background: var(--text-dim);
-}
-.dash-share__scale--alert {
-  background: var(--danger-soft);
-}
-.dash-share__scale--alert .dash-share__scale__norm {
-  background: var(--danger-soft);
-}
-.dash-share__scale--alert .dash-share__scale__marker {
-  background: var(--danger);
+/* Gauge-строки контейнеров: ключ слева, компактный gauge прижат вправо. */
+.dash-share__row > .dash-gauge {
+  flex: none;
+  margin-left: auto;
+  width: 120px;
 }
 
 /* Counter: мелкая строка «последнее» под значением скорости. */
@@ -101,36 +110,6 @@
   white-space: nowrap;
 }
 
-/* Контейнерные типы: компактный список пар/значений по строке на элемент,
-   без скролла — максимум 4 строки, остаток «… ещё N». */
-.dash-share__rows {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  font-size: 13px;
-  font-weight: 500;
-  white-space: normal;
-  overflow: visible;
-}
-.dash-share__row {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.dash-share__row__key {
-  color: var(--text-dim);
-  margin-right: 4px;
-  flex: none;
-  max-width: 60%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.dash-share__row--alert {
-  color: var(--danger);
-}
 .dash-share__row--more {
   font-size: 11px;
   color: var(--text-faint);

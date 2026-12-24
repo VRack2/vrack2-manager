@@ -71,14 +71,21 @@ export class DashboardContainerFormat {
     return parts.length ? parts.join(' · ') : null
   }
 
-  // Форматирование одного элемента по его дескриптору.
+  // Форматирование одного элемента по его дескриптору. Gauge отдаёт также
+  // структурированные данные { value, descriptor, unit } — вызывающий рендерит
+  // их виджетом DashboardGauge (compact); text остаётся для склейки строк
+  // массива-объектов.
   #item(value, desc, unit) {
     if (desc.kind === 'gauge') {
       const withUnit = this.format.number(value, unit)
       const text = withUnit !== null ? withUnit : this.format.auto(value)
       const alert =
         desc.low !== null && desc.high !== null && (value < desc.low || value > desc.high)
-      return { text, lamp: null, alert }
+      const structured =
+        typeof value === 'number' && Number.isFinite(value)
+          ? { gauge: { value, descriptor: desc, unit: typeof unit === 'string' ? unit : '' } }
+          : {}
+      return { text, lamp: null, alert, ...structured }
     }
     if (desc.kind === 'discrete') {
       return { text: this.format.auto(value), lamp: value ? 'on' : 'off', alert: false }

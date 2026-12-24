@@ -1,0 +1,55 @@
+/* DashboardGauge — gauge-виджет дашборда: значение с unit и видимая шкала.
+   Трек — контрастная полоса (bg-sunken с тонкой рамкой), заполнение от min до
+   значения (--ok в норме, --danger вне нормы), сегмент нормы low..high
+   подсвечен поверх трека. Compact-вариант — строки контейнеров: значение
+   мельче, шкала та же видимая. */
+
+.dash-gauge {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.dash-gauge__value {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dash-gauge__value--alert {
+  color: var(--danger);
+}
+.dash-gauge__track {
+  position: relative;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--bg-sunken);
+  box-shadow: inset 0 0 0 1px var(--border);
+  overflow: hidden;
+}
+.dash-gauge__zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--ok) 26%, transparent);
+}
+.dash-gauge__fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--ok);
+}
+.dash-gauge__fill--alert {
+  background: var(--danger);
+}
+
+/* Компактный вариант: значение мельче и прижато к правому краю шкалы,
+   шкала не трогается. */
+.dash-gauge--compact .dash-gauge__value {
+  font-size: 12px;
+  font-weight: 500;
+  text-align: right;
+}

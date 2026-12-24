@@ -22,15 +22,34 @@ afterEach(() => {
 })
 
 describe('DashboardContainerFormat', () => {
-  it('formats Record<string, gauge> pairs with unit and norm colour', () => {
+  it('formats Record<string, gauge> pairs with unit, norm colour and scale data', () => {
     vi.useFakeTimers()
     const desc = parser.parse('Record<string, gauge<0:10:0:9>>')
+    const gaugeDesc = parser.parse('gauge<0:10:0:9>')
     const res = container.build({ boiler1: 4.4, boiler2: 9.5 }, desc, 'bar')
     expect(res.rows).toEqual([
-      { key: 'boiler1', text: '4.4bar', lamp: null, alert: false },
-      { key: 'boiler2', text: '9.5bar', lamp: null, alert: true }
+      {
+        key: 'boiler1',
+        text: '4.4bar',
+        lamp: null,
+        alert: false,
+        gauge: { value: 4.4, descriptor: gaugeDesc, unit: 'bar' }
+      },
+      {
+        key: 'boiler2',
+        text: '9.5bar',
+        lamp: null,
+        alert: true,
+        gauge: { value: 9.5, descriptor: gaugeDesc, unit: 'bar' }
+      }
     ])
     expect(res.hidden).toBe(0)
+  })
+
+  it('gauge item with non-numeric value degrades to text without scale data', () => {
+    const desc = parser.parse('Record<string, gauge<0:10:0:9>>')
+    const res = container.build({ a: 'run' }, desc, '')
+    expect(res.rows).toEqual([{ key: 'a', text: 'run', lamp: null, alert: false }])
   })
 
   it('formats Record<string, discrete> with lamps', () => {

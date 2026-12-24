@@ -2,10 +2,10 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from '../../../composables/useI18n.js'
 import { DashboardTypeParser } from '../../../stores/dashboard-type-parser.js'
-import { DashboardGaugeScale } from '../../../stores/dashboard-gauge-scale.js'
 import { DashboardValueFormat } from '../../../stores/dashboard-value-format.js'
 import { DashboardContainerFormat } from '../../../stores/dashboard-container-format.js'
 import { DashboardCounterRate } from '../../../stores/dashboard-counter-rate.js'
+import DashboardGauge from './DashboardGauge.vue'
 import './dashboard-share-card.css'
 
 // Карточка одного live-share: метка (label||path, решает родитель) и значение.
@@ -16,12 +16,13 @@ import './dashboard-share-card.css'
 // Рассогласование type/данных деградирует в auto (формат по фактическому
 // JSON-типу). Counter показывает среднюю скорость событий между публикациями
 // render-канала («X/сек» + мелкое «последнее»); первый снимок — без скорости.
-// Gauge — под числом мини-шкала min..max: сегмент нормы low..high и маркер
-// значения (DashboardGaugeScale); вне нормы шкала красная, за min/max маркер
-// прижат к краю. Discrete — лампа: if (value) зелёная, иначе красная. Контейнеры
-// (Array/Record/объектный литерал) — список строк по внутреннему типу
-// (DashboardContainerFormat): максимум 4 строки, остаток «… ещё N»; при
-// несоответствии значения типу — деградация в auto.
+// Gauge — виджет DashboardGauge (значение с unit и видимая шкала min..max:
+// заполнение до значения, сегмент нормы low..high; вне нормы — danger).
+// Discrete — лампа: if (value) зелёная, иначе красная. Контейнеры
+// (Array/Record/объектный литерал) — список строк-таблиц по внутреннему типу
+// (DashboardContainerFormat): ключ растянут слева, значение прижато вправо;
+// gauge-строки рендерят тот же DashboardGauge compact. Максимум 4 строки,
+// остаток «… ещё N»; при несоответствии значения типу — деградация в auto.
 const props = defineProps({
   label: { type: String, required: true },
   value: { type: [String, Number, Boolean, Object, Array], default: null },
@@ -59,27 +60,12 @@ const container = computed(() => {
   return containerFormat.build(props.value, parsed.value, props.unit)
 })
 
-// Нормальность gauge: значение вне порогов low/high — акцентный цвет.
-function gaugeAlert(value) {
-  const p = parsed.value
-  if (p.kind !== 'gauge' || p.low === null || p.high === null) return false
-  return value < p.low || value > p.high
-}
-
-// Gauge-шкала под числом: трек min..max, сегмент нормы low..high и маркер
-// значения (clip по краю шкалы при выходе за min/max). Только для скалярного
-// gauge с числовым значением; в строках контейнеров шкалы нет.
-const gaugeScale = new DashboardGaugeScale()
-const scale = computed(() => {
+// Скалярный gauge с числовым значением — рендерится виджетом DashboardGauge;
+// нечисловое значение деградирует в auto-ветку ниже.
+const scalarGauge = computed(() => {
   if (missing.value) return null
-  const p = parsed.value
-  if (p.kind !== 'gauge') return null
-  if (typeof props.value !== 'number' || !Number.isFinite(props.value)) return null
-  return {
-    marker: gaugeScale.fill(props.value, p.min, p.max),
-    zone: gaugeScale.normZone(p.low, p.high, p.min, p.max),
-    alert: gaugeAlert(props.value)
-  }
+  if (parsed.value.kind !== 'gauge') return null
+  return typeof props.value === 'number' && Number.isFinite(props.value) ? props.value : null
 })
 
 // Число с unit (bytes/ms/суффикс) либо авто-формат по фактическому типу.
@@ -89,12 +75,12 @@ function displayNumber(value) {
 }
 
 const display = computed(() => {
-  if (missing.value) return { text: null, note: null, alert: false, lamp: null }
+  if (missing.value) return { text: null, note: null, lamp: null }
   const kind = parsed.value.kind
   const value = props.value
 
   if (kind === 'discrete') {
-    return { text: displayNumber(value), note: null, alert: false, lamp: value ? 'on' : 'off' }
+    return { text: displayNumber(value), note: null, lamp: value ? 'on' : 'off' }
   }
 
   if (kind === 'counter') {
@@ -103,26 +89,22 @@ const display = computed(() => {
       return {
         text: t('svc.dash.perSec', { value: format.number(state.rate) }),
         note: t('svc.dash.lastValue', { value: displayNumber(state.last) }),
-        alert: false,
         lamp: null
       }
     }
     // Первый снимок (или скорость не вычислима) — показываем само значение.
-    return { text: displayNumber(value), note: null, alert: false, lamp: null }
+    return { text: displayNumber(value), note: null, lamp: null }
   }
 
   if (kind === 'timestamp') {
     const relative = format.relativeTime(value)
-    if (relative !== null) return { text: relative, note: null, alert: false, lamp: null }
-    return { text: format.auto(value), note: null, alert: false, lamp: null }
+    if (relative !== null) return { text: relative, note: null, lamp: null }
+    return { text: format.auto(value), note: null, lamp: null }
   }
 
-  if (kind === 'gauge') {
-    return { text: displayNumber(value), note: null, alert: gaugeAlert(value), lamp: null }
-  }
-
-  // auto/примитивы/контейнеры: формат по фактическому JSON-типу; unit — суффикс.
-  return { text: displayNumber(value), note: null, alert: false, lamp: null }
+  // auto/примитивы/контейнеры и нечисловой gauge: формат по фактическому
+  // JSON-типу; unit — суффикс.
+  return { text: displayNumber(value), note: null, lamp: null }
 })
 
 const rootClass = computed(() => ({
@@ -142,40 +124,40 @@ const rootClass = computed(() => ({
         class="dash-share__row"
         :class="{ 'dash-share__row--alert': row.alert }"
       >
-        <span v-if="row.key" class="dash-share__row__key">{{ row.key }}:</span>
-        <span
-          v-if="row.lamp"
-          class="dash-share__lamp"
-          :class="{ 'dash-share__lamp--on': row.lamp === 'on' }"
+        <span v-if="row.key" class="dash-share__row__key">{{ row.key }}</span>
+        <DashboardGauge
+          v-if="row.gauge"
+          :value="row.gauge.value"
+          :descriptor="row.gauge.descriptor"
+          :unit="row.gauge.unit"
+          compact
         />
-        {{ row.text }}
+        <span v-else class="dash-share__row__tail">
+          <span
+            v-if="row.lamp"
+            class="dash-share__lamp"
+            :class="{ 'dash-share__lamp--on': row.lamp === 'on' }"
+          />
+          {{ row.text }}
+        </span>
       </div>
       <div v-if="container.hidden" class="dash-share__row dash-share__row--more">
         {{ t('svc.dash.more', { n: container.hidden }) }}
       </div>
     </div>
-    <div v-else class="dash-share__value" :class="{ 'dash-share__value--alert': display.alert }">
+    <DashboardGauge
+      v-else-if="scalarGauge !== null"
+      :value="scalarGauge"
+      :descriptor="parsed"
+      :unit="unit"
+    />
+    <div v-else class="dash-share__value">
       <span
         v-if="display.lamp !== null"
         class="dash-share__lamp"
         :class="{ 'dash-share__lamp--on': display.lamp === 'on' }"
       />
       {{ missing ? t('svc.dash.noData') : display.text }}
-    </div>
-    <div
-      v-if="scale"
-      class="dash-share__scale"
-      :class="{ 'dash-share__scale--alert': scale.alert }"
-    >
-      <div
-        v-if="scale.zone"
-        class="dash-share__scale__norm"
-        :style="{ left: scale.zone.left + '%', width: scale.zone.width + '%' }"
-      />
-      <div
-        class="dash-share__scale__marker"
-        :style="{ left: scale.marker.left + '%' }"
-      />
     </div>
     <div v-if="display.note" class="dash-share__note">{{ display.note }}</div>
   </div>

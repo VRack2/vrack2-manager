@@ -94,52 +94,58 @@ describe('DashboardShareCard', () => {
 
   it('gauge colours the value only when out of the low/high thresholds', () => {
     const inside = mountCard({ type: 'gauge<0:100:20:80>', value: 50 })
-    expect(inside.find('.dash-share__value').text()).toBe('50')
-    expect(inside.find('.dash-share__value').classes()).not.toContain('dash-share__value--alert')
+    expect(inside.find('.dash-gauge__value').text()).toBe('50')
+    expect(inside.find('.dash-gauge__value').classes()).not.toContain('dash-gauge__value--alert')
 
     const outside = mountCard({ type: 'gauge<0:100:20:80>', value: 90 })
-    expect(outside.find('.dash-share__value').classes()).toContain('dash-share__value--alert')
+    expect(outside.find('.dash-gauge__value').classes()).toContain('dash-gauge__value--alert')
 
-    const noThresholds = mountCard({ type: 'gauge<0:100>', value: 500 })
-    expect(noThresholds.find('.dash-share__value').classes()).not.toContain('dash-share__value--alert')
+    const noThresholds = mountCard({ type: 'gauge<0:100>', value: 50 })
+    expect(noThresholds.find('.dash-gauge__value').classes()).not.toContain('dash-gauge__value--alert')
   })
 
-  it('gauge renders a mini-scale with the norm zone and the value marker', () => {
+  it('scalar gauge renders the DashboardGauge widget with a visible scale', () => {
     const w = mountCard({ type: 'gauge<0:10:0:9>', value: 5, unit: 'bar' })
-    expect(w.find('.dash-share__scale').exists()).toBe(true)
-    expect(w.find('.dash-share__scale').classes()).not.toContain('dash-share__scale--alert')
+    expect(w.find('.dash-gauge').exists()).toBe(true)
+    expect(w.find('.dash-gauge').classes()).not.toContain('dash-gauge--compact')
+    expect(w.find('.dash-gauge__track').exists()).toBe(true)
 
-    const norm = w.find('.dash-share__scale__norm')
-    expect(norm.exists()).toBe(true)
-    expect(norm.attributes('style')).toContain('left: 0%')
-    expect(norm.attributes('style')).toContain('width: 90%')
+    const zone = w.find('.dash-gauge__zone')
+    expect(zone.attributes('style')).toContain('left: 0%')
+    expect(zone.attributes('style')).toContain('width: 90%')
 
-    expect(w.find('.dash-share__scale__marker').attributes('style')).toContain('left: 50%')
+    expect(w.find('.dash-gauge__fill').attributes('style')).toContain('width: 50%')
+    expect(w.find('.dash-gauge__fill').classes()).not.toContain('dash-gauge__fill--alert')
   })
 
-  it('gauge scale turns alert when the value is out of the low/high thresholds', () => {
+  it('scalar gauge fill turns alert outside the low/high thresholds', () => {
     const outside = mountCard({ type: 'gauge<0:10:0:9>', value: 9.5 })
-    expect(outside.find('.dash-share__scale').classes()).toContain('dash-share__scale--alert')
+    expect(outside.find('.dash-gauge__fill').classes()).toContain('dash-gauge__fill--alert')
   })
 
-  it('gauge scale clips the marker to the track edge outside min/max', () => {
+  it('scalar gauge clips the fill to the track edge outside min/max', () => {
     const above = mountCard({ type: 'gauge<0:10:0:9>', value: 14 })
-    expect(above.find('.dash-share__scale__marker').attributes('style')).toContain('left: 100%')
+    expect(above.find('.dash-gauge__fill').attributes('style')).toContain('width: 100%')
 
     const below = mountCard({ type: 'gauge<0:10:0:9>', value: -2 })
-    expect(below.find('.dash-share__scale__marker').attributes('style')).toContain('left: 0%')
+    expect(below.find('.dash-gauge__fill').attributes('style')).toContain('width: 0%')
   })
 
   it('gauge without thresholds renders a track without the norm zone', () => {
     const w = mountCard({ type: 'gauge<0:10>', value: 5 })
-    expect(w.find('.dash-share__scale').exists()).toBe(true)
-    expect(w.find('.dash-share__scale__norm').exists()).toBe(false)
-    expect(w.find('.dash-share__scale__marker').attributes('style')).toContain('left: 50%')
+    expect(w.find('.dash-gauge__track').exists()).toBe(true)
+    expect(w.find('.dash-gauge__zone').exists()).toBe(false)
+    expect(w.find('.dash-gauge__fill').attributes('style')).toContain('width: 50%')
   })
 
-  it('container gauge rows do not render a scale', () => {
-    const w = mountCard({ type: 'Record<string, gauge<0:10:0:9>>', value: { a: 5 } })
-    expect(w.find('.dash-share__scale').exists()).toBe(false)
+  it('container gauge rows render compact gauges with scales', () => {
+    const w = mountCard({ type: 'Record<string, gauge<0:10:0:9>>', value: { a: 5 }, unit: 'bar' })
+    const gauge = w.find('.dash-gauge')
+    expect(gauge.exists()).toBe(true)
+    expect(gauge.classes()).toContain('dash-gauge--compact')
+    expect(gauge.find('.dash-gauge__value').text()).toBe('5bar')
+    expect(gauge.find('.dash-gauge__track').exists()).toBe(true)
+    expect(gauge.find('.dash-gauge__fill').attributes('style')).toContain('width: 50%')
   })
 
   it('weight adds visual accent classes without touching order', () => {
@@ -153,7 +159,7 @@ describe('DashboardShareCard', () => {
     expect(w.find('.dash-share__value').text()).not.toContain('{')
     const rows = w.findAll('.dash-share__row')
     expect(rows).toHaveLength(3)
-    expect(rows[0].find('.dash-share__row__key').text()).toBe('fan:')
+    expect(rows[0].find('.dash-share__row__key').text()).toBe('fan')
     expect(rows[0].find('.dash-share__lamp').classes()).toContain('dash-share__lamp--on')
     expect(rows[0].text()).toContain('true')
     expect(rows[2].find('.dash-share__lamp').classes()).not.toContain('dash-share__lamp--on')
@@ -167,10 +173,11 @@ describe('DashboardShareCard', () => {
       unit: 'bar'
     })
     const rows = w.findAll('.dash-share__row')
-    expect(rows[0].find('.dash-share__row__key').text()).toBe('boiler1:')
-    expect(rows[0].text()).toContain('4.4bar')
+    expect(rows[0].find('.dash-share__row__key').text()).toBe('boiler1')
+    expect(rows[0].find('.dash-gauge__value').text()).toBe('4.4bar')
     expect(rows[0].classes()).not.toContain('dash-share__row--alert')
     expect(rows[1].classes()).toContain('dash-share__row--alert')
+    expect(rows[1].find('.dash-gauge__value').classes()).toContain('dash-gauge__value--alert')
   })
 
   it('array truncates to 4 rows with an «ещё N» remainder', () => {
